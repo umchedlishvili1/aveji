@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>ავეჯის სისტემა PRO - Gemini</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --accent: #f59e0b; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); padding: 20px; color: #1e293b; }
+        .main-wrapper { max-width: 1400px; margin: auto; display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
+        .panel { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .mode-selector { background: var(--dark, #1e293b); color: white; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid var(--primary); }
+        h2 { font-size: 18px; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 15px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        label { display: block; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+        .spec-box { background: #f0f9ff; padding: 15px; border-radius: 12px; border: 1px solid #bae6fd; margin-bottom: 15px; }
+        .btn { width: 100%; padding: 15px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: white; }
+        .detail-row { display: grid; grid-template-columns: 2fr 1.5fr 0.5fr; gap: 10px; padding: 10px; border-bottom: 1px solid #f1f5f9; align-items: center; }
+        .detail-size { font-family: 'Monaco', monospace; font-size: 17px; color: var(--primary); font-weight: 700; background: #eff6ff; padding: 4px; border-radius: 6px; text-align: center; }
+        canvas { background: white; border-radius: 12px; border: 2px solid #e2e8f0; width: 100%; height: auto; }
+        .hidden { display: none; }
+        .highlight-box { background: #fff7ed; border: 1px solid #fed7aa; padding: 10px; border-radius: 8px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="panel">
+        <div class="mode-selector">
+            <label style="color: white;">📐 აირჩიეთ რეჟიმი</label>
+            <select id="main_mode" onchange="switchMode()">
+                <option value="cabinet">🚪 კარადის კონსტრუქტორი</option>
+                <option value="drawer">🗄️ უჯრების ბლოკი</option>
+            </select>
+        </div>
+
+        <h2>🏗️ გარე ზომები (სმ)</h2>
+        <div class="grid-2">
+            <div><label>გარე სიმაღლე</label><input type="number" id="h_ext" value="100" oninput="calculate()"></div>
+            <div><label>გარე სიგანე</label><input type="number" id="w_ext" value="60" oninput="calculate()"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>სიღრმე</label><input type="number" id="d_ext" value="50" oninput="calculate()"></div>
+            <div><label>მასალის სისქე</label><input type="number" id="thick" value="1.8" oninput="calculate()"></div>
+        </div>
+
+        <div id="cabinet_controls">
+            <h2>🚪 თაროების მართვა</h2>
+            <div class="spec-box">
+                <label>სტანდარტული დაშორება (სმ)</label>
+                <input type="number" id="std_dist" value="30" oninput="calculate()">
+                <div class="highlight-box">
+                    <label>🎯 ფიქსირებული სექცია</label>
+                    <select id="custom_idx" onchange="calculate()"><option value="none">არცერთი</option></select>
+                    <label style="margin-top:5px">სიმაღლე (სმ)</label>
+                    <input type="number" id="custom_val" value="45" oninput="calculate()">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div><label>ფასადის ტიპი</label><select id="f_type_cab" onchange="calculate()"><option value="overlay">გარე</option><option value="inset">შიდა</option></select></div>
+                <div><label>კარების რაოდ.</label><input type="number" id="d_count" value="1" oninput="calculate()"></div>
+            </div>
+        </div>
+
+        <div id="drawer_controls" class="hidden">
+            <h2>⚙️ უჯრების პარამეტრები</h2>
+            <div class="spec-box">
+                <div class="grid-2">
+                    <div><label>სალასკის ჯამი</label><input type="number" id="rail_total" value="2.6" oninput="calculate()"></div>
+                    <div><label>უჯრების რაოდ.</label><input type="number" id="nh" value="3" oninput="calculate()"></div>
+                </div>
+                <div style="margin-top:10px;">
+                    <input type="checkbox" id="use_s" onchange="calculate()"> <label style="display:inline">ჩაკერებული ზოლები (3სმ)</label>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div><label>ფასადის ტიპი</label><select id="f_type_draw" onchange="calculate()"><option value="overlay">გარე</option><option value="inset">შიდა</option></select></div>
+                <div><label>შუა ღიობი</label><input type="number" id="gap_mid" value="0.3" oninput="calculate()"></div>
+            </div>
+        </div>
+
+        <label style="margin-top:15px;">🚪 ღიობები (Gap)</label>
+        <div class="grid-4" style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:5px;">
+            <div><label>ზედა</label><input type="number" id="gt" value="0.3" oninput="calculate()"></div>
+            <div><label>ქვედა</label><input type="number" id="gb" value="0.3" oninput="calculate()"></div>
+            <div><label>მარცხ</label><input type="number" id="gl" value="0.3" oninput="calculate()"></div>
+            <div><label>მარჯვ</label><input type="number" id="gr" value="0.3" oninput="calculate()"></div>
+        </div>
+
+        <button class="btn" style="margin-top:20px" onclick="calculate()">🚀 დათვლა</button>
+    </div>
+
+    <div class="panel">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div><canvas id="canvasIn" width="400" height="500"></canvas></div>
+            <div><canvas id="canvasOut" width="400" height="500"></canvas></div>
+        </div>
+        <div id="results_area" style="margin-top:20px;">
+            <h2>📋 დაჭრის სია</h2>
+            <div id="details_list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchMode() {
+        const mode = document.getElementById('main_mode').value;
+        document.getElementById('cabinet_controls').classList.toggle('hidden', mode !== 'cabinet');
+        document.getElementById('drawer_controls').classList.toggle('hidden', mode !== 'drawer');
+        calculate();
+    }
+
+    function calculate() {
+        const mode = document.getElementById('main_mode').value;
+        const H_ext = parseFloat(document.getElementById('h_ext').value);
+        const W_ext = parseFloat(document.getElementById('w_ext').value);
+        const D_ext = parseFloat(document.getElementById('d_ext').value);
+        const T = parseFloat(document.getElementById('thick').value);
+        const Hi = H_ext - (2 * T);
+        const Wi = W_ext - (2 * T);
+
+        const gt = parseFloat(document.getElementById('gt').value);
+        const gb = parseFloat(document.getElementById('gb').value);
+        const gl = parseFloat(document.getElementById('gl').value);
+        const gr = parseFloat(document.getElementById('gr').value);
+
+        let list = [
+            {n: "გვერდი (ვერტიკალური)", s: `${H_ext} x ${D_ext}`, q: 2},
+            {n: "თავი/ძირი (ჰორიზონტ)", s: `${Wi.toFixed(1)} x ${D_ext}`, q: 2}
+        ];
+
+        const ctxIn = document.getElementById('canvasIn').getContext('2d');
+        const ctxOut = document.getElementById('canvasOut').getContext('2d');
+        ctxIn.clearRect(0,0,400,600); ctxOut.clearRect(0,0,400,600);
+        const sc = Math.min(320/W_ext, 450/H_ext);
+        const ox = 40, oy = 25;
+
+        // ბაზისური ხატვა
+        [ctxIn, ctxOut].forEach(ctx => {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(ox, oy, T*sc, H_ext*sc);
+            ctx.fillRect(ox + (W_ext-T)*sc, oy, T*sc, H_ext*sc);
+            ctx.fillRect(ox + T*sc, oy, (W_ext-2*T)*sc, T*sc);
+            ctx.fillRect(ox + T*sc, oy + (H_ext-T)*sc, (W_ext-2*T)*sc, T*sc);
+        });
+
+        if (mode === 'cabinet') {
+            // --- კარადა ---
+            const stdH = parseFloat(document.getElementById('std_dist').value);
+            const customIdx = document.getElementById('custom_idx').value;
+            const customVal = parseFloat(document.getElementById('custom_val').value);
+            const dCount = parseInt(document.getElementById('d_count').value);
+            const fType = document.getElementById('f_type_cab').value;
+
+            let nShelves = Math.floor(Hi / (stdH + T));
+            let nSections = nShelves + 1;
+            
+            const sel = document.getElementById('custom_idx');
+            const last = sel.value; sel.innerHTML = '<option value="none">არცერთი</option>';
+            for(let i=0; i<nSections; i++) { let o=document.createElement('option'); o.value=i; o.text=`სექცია ${i+1}`; sel.add(o); }
+            sel.value = last;
+
+            let heights = [];
+            if(customIdx !== 'none') {
+                let rem = Hi - (customVal + (nShelves*T));
+                let other = rem / (nSections-1);
+                for(let i=0; i<nSections; i++) heights.push(i==customIdx ? customVal : other);
+            } else {
+                let eq = (Hi - (nShelves*T)) / nSections;
+                for(let i=0; i<nSections; i++) heights.push(eq);
+            }
+
+            let curY = oy + T*sc;
+            heights.forEach((h, i) => {
+                curY += h*sc;
+                if(i < nShelves) {
+                    ctxIn.fillStyle = '#2563eb'; ctxIn.fillRect(ox+T*sc, curY, Wi*sc, T*sc);
+                    curY += T*sc;
+                }
+            });
+
+            let tW = (fType === 'inset') ? Wi : W_ext;
+            let tH = (fType === 'inset') ? Hi : H_ext;
+            let dW = (tW - gl - gr - (dCount-1)*0.2) / dCount;
+            let dH = (tH - gt - gb);
+            let sX = (fType === 'inset') ? (ox+T*sc+gl*sc) : (ox+gl*sc);
+            let sY = (fType === 'inset') ? (oy+T*sc+gt*sc) : (oy+gt*sc);
+
+            for(let i=0; i<dCount; i++) {
+                ctxOut.fillStyle = 'rgba(37, 99, 235, 0.4)';
+                ctxOut.fillRect(sX + i*(dW+0.2)*sc, sY, dW*sc, dH*sc);
+                ctxOut.strokeStyle = '#2563eb'; ctxOut.strokeRect(sX + i*(dW+0.2)*sc, sY, dW*sc, dH*sc);
+            }
+            list.push({n: "კარი", s: `${dH.toFixed(1)} x ${dW.toFixed(1)}`, q: dCount}, {n: "თარო", s: `${Wi.toFixed(1)} x ${D_ext}`, q: nShelves});
+
+        } else {
+            // --- უჯრები ---
+            const Rt = parseFloat(document.getElementById('rail_total').value);
+            const Nh = parseInt(document.getElementById('nh').value);
+            const gm = parseFloat(document.getElementById('gap_mid').value);
+            const useS = document.getElementById('use_s').checked;
+            const fType = document.getElementById('f_type_draw').value;
+            const Sh = useS ? 3 : 0;
+
+            let tW = (fType === 'inset') ? Wi : W_ext;
+            let tH = (fType === 'inset') ? Hi : H_ext;
+            let fw = tW - gl - gr;
+            let fh = (tH - gt - gb - (Nh-1)*gm - (useS ? (Nh-1)*Sh : 0)) / Nh;
+            
+            let rail = Math.floor((D_ext-2)/5)*5;
+            let boxFB = (Wi - Rt - 2*T).toFixed(1);
+            let boxH = (fh * 0.65).toFixed(1);
+
+            let curY = oy + (fType=='inset' ? T+gt : gt)*sc;
+            for(let i=0; i<Nh; i++) {
+                ctxOut.fillStyle = 'rgba(245, 158, 11, 0.5)';
+                ctxOut.fillRect(ox+(fType=='inset'?T+gl:gl)*sc, curY, fw*sc, fh*sc);
+                curY += (fh + gm)*sc;
+                if(useS && i < Nh-1) {
+                    ctxIn.fillStyle = '#94a3b8';
+                    ctxIn.fillRect(ox+T*sc, curY - (gm)*sc, Wi*sc, Sh*sc);
+                    curY += Sh*sc;
+                }
+            }
+
+            list.push({n: "ფასადი", s: `${fh.toFixed(1)} x ${fw.toFixed(1)}`, q: Nh});
+            list.push({n: "ყუთის გვერდი", s: `${boxH} x ${rail}`, q: Nh*2});
+            list.push({n: "ყუთის წინა/უკანა", s: `${boxH} x ${boxFB}`, q: Nh*2});
+            if(useS) list.push({n: "ჩაკერებული ზოლი", s: `3.0 x ${Wi.toFixed(1)}`, q: Nh-1});
+        }
+
+        let html = "";
+        list.forEach(i => html += `<div class="detail-row"><div>${i.n}</div><div class="detail-size">${i.s}</div><div class="detail-qty">x${i.q}</div></div>`);
+        document.getElementById('details_list').innerHTML = html;
+        document.getElementById('results_area').style.display = 'block';
+    }
+    window.onload = calculate;
+</script>
+</body>
+</html>
