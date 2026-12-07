@@ -1,240 +1,766 @@
 <!DOCTYPE html>
 <html lang="ka">
 <head>
-    <meta charset="UTF-8">
-    <title>ავეჯის სისტემა PRO - Gemini</title>
-    <style>
-        :root { --primary: #2563eb; --bg: #f8fafc; --accent: #f59e0b; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); padding: 20px; color: #1e293b; }
-        .main-wrapper { max-width: 1400px; margin: auto; display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
-        .panel { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
-        .mode-selector { background: var(--dark, #1e293b); color: white; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid var(--primary); }
-        h2 { font-size: 18px; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 15px; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-        label { display: block; font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
-        .spec-box { background: #f0f9ff; padding: 15px; border-radius: 12px; border: 1px solid #bae6fd; margin-bottom: 15px; }
-        .btn { width: 100%; padding: 15px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: white; }
-        .detail-row { display: grid; grid-template-columns: 2fr 1.5fr 0.5fr; gap: 10px; padding: 10px; border-bottom: 1px solid #f1f5f9; align-items: center; }
-        .detail-size { font-family: 'Monaco', monospace; font-size: 17px; color: var(--primary); font-weight: 700; background: #eff6ff; padding: 4px; border-radius: 6px; text-align: center; }
-        canvas { background: white; border-radius: 12px; border: 2px solid #e2e8f0; width: 100%; height: auto; }
-        .hidden { display: none; }
-        .highlight-box { background: #fff7ed; border: 1px solid #fed7aa; padding: 10px; border-radius: 8px; margin-top: 10px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ავეჯის განშლა</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#e9ece8;--card:#fbfcfa;--ink:#1c2830;--mut:#64727a;--line:#cdd5d0;--ac:#c2551d;--acs:#f6e3d8;--ok:#1f6f5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191c;--card:#1d2428;--ink:#e6ebe8;--mut:#93a1a8;--line:#323d43;--ac:#ec8a57;--acs:#3a2a20;--ok:#58c4a6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14191c;--card:#1d2428;--ink:#e6ebe8;--mut:#93a1a8;--line:#323d43;--ac:#ec8a57;--acs:#3a2a20;--ok:#58c4a6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Noto Sans Georgian",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:22px;font-weight:800}
+.hl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#pn{width:230px;margin:0;font-weight:600}
+.hr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px;max-width:1360px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:12px}#pn{width:100%}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.side{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.side{position:static;max-height:none}}
+h2{margin:0 0 12px;font-size:16px}
+h3{margin:20px 0 8px;font-size:15px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.types button,.tabs button{padding:9px 6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
+.types button.on,.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{padding:9px 14px;font-size:14px;background:var(--card)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--mut)}
+input,select{width:100%;margin-top:3px;padding:9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.add{width:100%;margin-top:14px;padding:12px;background:var(--ac);color:#fff;border:0;border-radius:4px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+.btn{padding:8px 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;font:inherit;font-size:14px;cursor:pointer}
+.btn.p{background:var(--ink);color:var(--card)}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sum div{flex:1 1 104px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);padding:7px 10px;border-radius:4px}
+.sum b{display:block;font-size:19px;line-height:1.2}
+.sum span{font-size:12px;color:var(--mut)}
+.mod{margin-bottom:14px}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.mh b{font-size:17px}
+.x{border:0;background:transparent;color:var(--mut);font-size:22px;cursor:pointer;line-height:1;padding:4px 8px}
+.x:hover{color:var(--ac)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:4px 8px;white-space:nowrap}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{font-weight:600;font-variant-numeric:tabular-nums}
+.ply{margin-top:8px;padding:6px 10px;background:var(--acs);border-radius:4px;font-size:13px}
+.hwl{margin-top:8px;font-size:13px;color:var(--mut)}.hwl b{color:var(--ink)}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:6px}
+.leg{margin-bottom:14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:4px;font-size:13px;color:var(--mut)}
+.hp{font-size:12px;color:var(--mut);margin:8px 0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:6px;max-width:520px;width:calc(100% - 24px);max-height:90vh}dialog::backdrop{background:#0008}
+.fr{padding:8px;border:1px solid var(--line);border-radius:4px;margin-bottom:8px;background:var(--bg)}.fr input,.fr select{margin-top:0;background:var(--card)}
+.r3{display:grid;grid-template-columns:1fr 1fr 64px;gap:6px;margin:6px 0}.r2{display:flex;gap:8px;align-items:center}.r2 select{flex:1}
+.ck{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13px}.ck input{width:auto;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.chips button{padding:4px 8px;font-size:12px;border:1px dashed var(--mut);background:transparent;color:var(--ink);border-radius:12px;cursor:pointer}
+td input.pe,.mi{margin:0;padding:4px 6px;font-size:14px}.pe{width:76px}.pe.tx{width:150px}.mi{padding:3px 5px;font-size:13px}
+.mp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--mut);margin-top:4px}
+.pe.ed{border-color:var(--ac);background:var(--acs)}
+td select.es{width:auto;margin:0;padding:3px 4px;font-size:13px}
+.sheet{margin:10px 0 18px}.sheet svg{width:100%;height:auto;display:block;margin-top:4px;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+.warn{padding:8px 12px;background:var(--acs);border-left:4px solid var(--ac);border-radius:4px;margin:8px 0;font-size:13px}
+@media print{header .hr,.side,.tabs,.leg,.btn,.x,.chips{display:none!important}body{background:#fff;color:#000}main{display:block;padding:0}.card{break-inside:avoid;border-color:#999}input,select{border:0!important;background:none!important;appearance:none;padding:0!important;color:#000!important}}
+.v3host{position:relative;height:min(68vh,620px);min-height:360px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.v3host canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.v3bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.v3grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:860px){.v3grid{grid-template-columns:1fr}}
+.v3c{margin-bottom:10px}.v3c input[type=color]{height:40px;padding:2px;cursor:pointer}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.swb{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.swb:hover{border-color:var(--ink)}
+.v3l{display:flex;gap:6px;flex-wrap:wrap}
+.c3{padding:5px 9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
+.c3.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media print{.v3root{display:none!important}}
+</style>
 </head>
 <body>
-
-<div class="main-wrapper">
-    <div class="panel">
-        <div class="mode-selector">
-            <label style="color: white;">📐 აირჩიეთ რეჟიმი</label>
-            <select id="main_mode" onchange="switchMode()">
-                <option value="cabinet">🚪 კარადის კონსტრუქტორი</option>
-                <option value="drawer">🗄️ უჯრების ბლოკი</option>
-            </select>
-        </div>
-
-        <h2>🏗️ გარე ზომები (სმ)</h2>
-        <div class="grid-2">
-            <div><label>გარე სიმაღლე</label><input type="number" id="h_ext" value="100" oninput="calculate()"></div>
-            <div><label>გარე სიგანე</label><input type="number" id="w_ext" value="60" oninput="calculate()"></div>
-        </div>
-        <div class="grid-2">
-            <div><label>სიღრმე</label><input type="number" id="d_ext" value="50" oninput="calculate()"></div>
-            <div><label>მასალის სისქე</label><input type="number" id="thick" value="1.8" oninput="calculate()"></div>
-        </div>
-
-        <div id="cabinet_controls">
-            <h2>🚪 თაროების მართვა</h2>
-            <div class="spec-box">
-                <label>სტანდარტული დაშორება (სმ)</label>
-                <input type="number" id="std_dist" value="30" oninput="calculate()">
-                <div class="highlight-box">
-                    <label>🎯 ფიქსირებული სექცია</label>
-                    <select id="custom_idx" onchange="calculate()"><option value="none">არცერთი</option></select>
-                    <label style="margin-top:5px">სიმაღლე (სმ)</label>
-                    <input type="number" id="custom_val" value="45" oninput="calculate()">
-                </div>
-            </div>
-            <div class="grid-2">
-                <div><label>ფასადის ტიპი</label><select id="f_type_cab" onchange="calculate()"><option value="overlay">გარე</option><option value="inset">შიდა</option></select></div>
-                <div><label>კარების რაოდ.</label><input type="number" id="d_count" value="1" oninput="calculate()"></div>
-            </div>
-        </div>
-
-        <div id="drawer_controls" class="hidden">
-            <h2>⚙️ უჯრების პარამეტრები</h2>
-            <div class="spec-box">
-                <div class="grid-2">
-                    <div><label>სალასკის ჯამი</label><input type="number" id="rail_total" value="2.6" oninput="calculate()"></div>
-                    <div><label>უჯრების რაოდ.</label><input type="number" id="nh" value="3" oninput="calculate()"></div>
-                </div>
-                <div style="margin-top:10px;">
-                    <input type="checkbox" id="use_s" onchange="calculate()"> <label style="display:inline">ჩაკერებული ზოლები (3სმ)</label>
-                </div>
-            </div>
-            <div class="grid-2">
-                <div><label>ფასადის ტიპი</label><select id="f_type_draw" onchange="calculate()"><option value="overlay">გარე</option><option value="inset">შიდა</option></select></div>
-                <div><label>შუა ღიობი</label><input type="number" id="gap_mid" value="0.3" oninput="calculate()"></div>
-            </div>
-        </div>
-
-        <label style="margin-top:15px;">🚪 ღიობები (Gap)</label>
-        <div class="grid-4" style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:5px;">
-            <div><label>ზედა</label><input type="number" id="gt" value="0.3" oninput="calculate()"></div>
-            <div><label>ქვედა</label><input type="number" id="gb" value="0.3" oninput="calculate()"></div>
-            <div><label>მარცხ</label><input type="number" id="gl" value="0.3" oninput="calculate()"></div>
-            <div><label>მარჯვ</label><input type="number" id="gr" value="0.3" oninput="calculate()"></div>
-        </div>
-
-        <button class="btn" style="margin-top:20px" onclick="calculate()">🚀 დათვლა</button>
-    </div>
-
-    <div class="panel">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-            <div><canvas id="canvasIn" width="400" height="500"></canvas></div>
-            <div><canvas id="canvasOut" width="400" height="500"></canvas></div>
-        </div>
-        <div id="results_area" style="margin-top:20px;">
-            <h2>📋 დაჭრის სია</h2>
-            <div id="details_list"></div>
-        </div>
-    </div>
-</div>
-
+<header>
+  <div class="hl"><h1>ავეჯის განშლა</h1><input id="pn" placeholder="პროექტი / კლიენტი"></div>
+  <div class="hr">
+    <label style="display:flex;align-items:center;gap:6px">ერთეული <select id="u" style="width:auto;margin:0"><option value="1">მმ</option><option value="10">სმ</option></select></label>
+    <label style="display:flex;align-items:center;gap:6px">ფილა (მმ) <input id="t" type="number" value="18" style="width:60px;margin:0"></label>
+    <button class="btn" id="sb">⚙ პარამეტრები</button>
+    <button class="btn" id="gb">GitHub</button><small id="st" style="color:var(--mut)"></small>
+    <button class="btn" id="clr">გასუფთავება</button>
+    <button class="btn" id="pr">ბეჭდვა</button>
+    <button class="btn p" id="xl">Excel</button>
+  </div>
+</header>
+<main>
+  <section class="card side">
+    <h2>ახალი კარადა</h2>
+    <div class="types" id="types"></div>
+    <div class="f" id="fields"></div>
+    <button class="add" id="add">დამატება</button>
+  </section>
+  <section>
+    <div class="sum" id="sum"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </section>
+</main>
+<dialog id="dg"><h2>შენახვა GitHub-ზე</h2>
+<p class="hp">მონაცემები ინახება შენი repository-ს <b>data.json</b> ფაილში. საჭიროა ტოკენი: GitHub → Settings → Developer settings → Fine-grained tokens, მხოლოდ ამ repo-სთვის, უფლება Contents: Read and write.</p>
+<div class="f"><label style="grid-column:1/-1">Repository (მომხმარებელი/სახელი)<input id="g_repo" placeholder="giorgi/angeshla"></label><label>Branch<input id="g_br"></label><label>ფაილი<input id="g_path"></label><label style="grid-column:1/-1">ტოკენი<input id="g_tok" type="password" autocomplete="off"></label></div>
+<p class="hp">ტოკენი ინახება მხოლოდ ამ ბრაუზერში. თუ repo საჯაროა, data.json-ს ყველა დაინახავს. თუ ფაილი უკვე არსებობს, მისი შიგთავსი ჩაიტვირთება.</p>
+<div class="r2" style="margin-top:10px"><button class="btn p" id="g_ok">დაკავშირება</button><button class="btn" id="g_off">გათიშვა</button><button class="btn" id="g_x">დახურვა</button></div></dialog>
+<dialog id="ds"><h2>პარამეტრები</h2>
+<p class="hp">ყველა ზომა მმ-შია. ცვლილება მაშინვე ითვლის თავიდან განშლას, დიქტს, ფურნიტურას და ჭრის რუკას.</p>
+<div class="f" id="dsf"></div>
+<div class="r2" style="margin-top:12px"><button class="btn p" id="ds_x">მზადაა</button><button class="btn" id="ds_r">საწყისზე დაბრუნება</button></div></dialog>
 <script>
-    function switchMode() {
-        const mode = document.getElementById('main_mode').value;
-        document.getElementById('cabinet_controls').classList.toggle('hidden', mode !== 'cabinet');
-        document.getElementById('drawer_controls').classList.toggle('hidden', mode !== 'drawer');
-        calculate();
-    }
+const TY={
+ base:{n:'ქვედა კარადა',d:{W:800,H:772,D:510,s:1,k:2},kl:'კარები'},
+ sink:{n:'ნიჟარის კარადა',d:{W:800,H:772,D:510,s:0,k:2},kl:'კარები'},
+ drw:{n:'უჯრებიანი',d:{W:500,H:772,D:510,s:0,k:4},kl:'უჯრები'},
+ wall:{n:'ზედა კარადა',d:{W:800,H:1180,D:280,s:1,k:2},kl:'კარები'},
+ open:{n:'ღია თარო',d:{W:400,H:1180,D:300,s:1,k:0}},
+ tall:{n:'გარდერობი / სვეტი',d:{W:1500,H:2000,D:600,s:4,k:2},kl:'კარები'},
+ cust:{n:'სხვა დეტალი',d:{W:600,H:400,D:0,s:0,k:0}},
+ free:{n:'+ ახალი შაბლონი',d:{W:0,H:0,D:0,s:0,k:0}}
+};
+const V3D={bc:'#efece4',fc:'#b88a56',hc:'#4a5056',wall:1,hy:1400};
+const WPD={L:0,H:0,bh:0,bd:0,uh:0,ud:0,fill:1,ufill:1};
+const DC={sl:2800,sw:2070,hl:2800,hw:2070,kerf:4,trim:10,grain:1,fall:1,bk:1,dh:130,dsd:110,dcl:26,h1:900,h2:1600,h3:2000,hdl:1,legs:4,legs6:6,legW:900,hang:2,res:10};
+const SPEC=[['sl','ფილის ფურცელი: სიგრძე'],['sw','ფილის ფურცელი: სიგანე'],['hl','დიქტის ფურცელი: სიგრძე'],['hw','დიქტის ფურცელი: სიგანე'],['kerf','ჭრის სისქე (ხერხი)'],['trim','ფურცლის კიდეების მოჭრა'],['grain','ტექსტურა: დეტალი არ ბრუნდება ჭრისას','c'],['fall','ფასადები (კარი, უჯრის შუბლი): დალენტვა კრუგზე','c'],['bk','ზურგის (დიქტის) შემცირება ზომაზე'],['dh','უჯრის ყუთის სიმაღლე'],['dsd','უჯრის გვერდის სიგრძე = D −'],['dcl','უჯრის სიგანის ლუფტი სლაიდერებზე'],['h1','ანჯამა: 2 ცალი კარის სიმაღლემდე'],['h2','ანჯამა: 3 ცალი სიმაღლემდე'],['h3','ანჯამა: 4 ცალი სიმაღლემდე (მეტზე 5)'],['hdl','სახელური ერთ კარზე / უჯრაზე'],['legs','ფეხები ერთ კარადაზე'],['legs6','ფეხები ფართო კარადაზე'],['legW','ფართო კარადა: სიგანე მეტია'],['hang','საკიდი ერთ ზედა კარადაზე'],['res','ლენტის რეზერვი %']];
+const $=id=>document.getElementById(id);
+let ty='base',tab='cab',mods=[],t=18,u=1,tpls=[],cfg={...DC},pn='',gh=null,ghReady=false,sha=null,tm=null,dirty=false,v3={...V3D,lay:{}},wp={...WPD,rows:[],urows:[],gaps:[]};
+function applyS(s){mods=s.mods||[];t=s.t||18;u=s.u||1;tpls=s.tpls||[];cfg={...DC,...(s.cfg||{})};pn=s.pn||'';v3={...V3D,...(s.v3||{}),lay:{...((s.v3||{}).lay||{})}};wp={...WPD,rows:[],urows:[],gaps:[],...(s.wp||{})}}
+try{gh=JSON.parse(localStorage.getItem('angeshla_gh')||'null')}catch(e){}
+if(!(gh&&gh.repo&&gh.token))try{applyS(JSON.parse(localStorage.getItem('angeshla')||'{}'))}catch(e){}
+const data=()=>JSON.stringify({mods,t,u,tpls,cfg,pn,v3,wp});
+const setSt=(m,bad)=>{const e=$('st');if(e){e.textContent=m;e.style.color=bad?'var(--ac)':'var(--mut)'}};
+const save=()=>{if(gh&&gh.repo&&gh.token){dirty=true;clearTimeout(tm);setSt('ინახება…');tm=setTimeout(()=>push(),1200)}else try{localStorage.setItem('angeshla',data())}catch(e){}};
+const api=()=>`https://api.github.com/repos/${gh.repo}/contents/${gh.path||'data.json'}`;
+const hd=()=>({Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json'});
+const ref=()=>'?ref='+encodeURIComponent(gh.branch||'main');
+async function pull(quiet){
+ if(!quiet)setSt('იტვირთება GitHub-დან…');
+ try{const r=await fetch(api()+ref(),{headers:hd(),cache:'no-store'});
+  if(r.status==404){sha=null;ghReady=true;if(mods.length||tpls.length)push();else setSt('GitHub: ფაილი შეიქმნება პირველ შენახვაზე');return}
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();if(quiet&&j.sha==sha){setSt('GitHub: განახლებულია ✓');return}
+  sha=j.sha;applyS(JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))));
+  ghReady=true;dirty=false;$('t').value=t;$('u').value=u;$('pn').value=pn;types();fields();render();setSt('GitHub: ჩაიტვირთა ✓');
+ }catch(e){setSt('GitHub შეცდომა ('+e.message+'): შეამოწმე პარამეტრები',1)}
+}
+async function push(retry){
+ if(!ghReady){setSt('GitHub ჯერ არ ჩატვირთულა, არ ვინახავ',1);return}
+ try{dirty=false;const body={message:'განშლის განახლება',content:btoa(unescape(encodeURIComponent(data()))),branch:gh.branch||'main'};if(sha)body.sha=sha;
+  const r=await fetch(api(),{method:'PUT',headers:{...hd(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if((r.status==409||r.status==422)&&!retry){const g=await fetch(api()+ref(),{headers:hd(),cache:'no-store'});if(g.ok){sha=(await g.json()).sha;return push(true)}}
+  if(!r.ok)throw new Error(r.status);
+  sha=(await r.json()).content.sha;setSt('GitHub: შენახულია ✓');
+ }catch(e){dirty=true;setSt('ვერ შეინახა GitHub-ზე ('+e.message+')',1)}
+}
+const fm=v=>u==1?v:+(v/10).toFixed(1),un=()=>u==1?'მმ':'სმ';
+const rq=q=>+(+q).toFixed(2);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const slideL=is=>Math.min(600,Math.max(250,Math.floor(is/50)*50));
+const EO=['0,0','1,0','2,0','0,1','0,2','1,1','2,1','1,2','all'];
+const ek=e=>e=='all'?'all':(e||[0,0]).join(',');
+const toE=k=>k=='all'?'all':String(k).split(',').map(Number);
+const edge=e=>e=='all'?'კრუგზე':[e[0]?e[0]+' პირველი':'',e[1]?e[1]+' მეორე':''].filter(Boolean).join(' ');
+const mlen=p=>(p.e=='all'?2*p.l+2*p.w:p.e?p.e[0]*p.l+p.e[1]*p.w:0)*p.q;
 
-    function calculate() {
-        const mode = document.getElementById('main_mode').value;
-        const H_ext = parseFloat(document.getElementById('h_ext').value);
-        const W_ext = parseFloat(document.getElementById('w_ext').value);
-        const D_ext = parseFloat(document.getElementById('d_ext').value);
-        const T = parseFloat(document.getElementById('thick').value);
-        const Hi = H_ext - (2 * T);
-        const Wi = W_ext - (2 * T);
+function autoK(ty,W){return ty=='base'||ty=='sink'||ty=='wall'?(W>=600?2:1):ty=='tall'?Math.max(1,Math.round(W/750)):null}
+function effK(m){const a=autoK(m.ty,m.o.W);return (m.o.ka===false||a==null)?m.o.k:a}
+const manual=m=>!!((m.ov&&Object.keys(m.ov).length)||(m.extra&&m.extra.length)||m.o.ka===false);
+function gen(ty,o){
+ const {W,H,D,s}=o,k=effK({ty,o}),iw=W-2*t,P=[],B=[],bk=cfg.bk;
+ const add=(l,w,q,n,e,tp,sl)=>{if(q>0){const x={l,w,q,n,e:(cfg.fall&&(tp=='d'||tp=='f'))?'all':e,t:tp||'p'};if(sl)x.sl=sl;P.push(x)}};
+ const doors=(h,w)=>{if(k>0)add(h,w,k,'კარი',[2,1],'d')};
+ const dw=k>1?Math.round(W/k)-2:W-2;
+ const back=n=>B.push({l:H-bk,w:W-bk,q:1,n:'ზურგი ('+n+')'});
+ if(ty=='base'||ty=='sink'){
+  add(H,D,2,'გვერდი',[1,0]);
+  add(iw,D,1+s,s?'ძირი, თარო':'ძირი',[1,0]);
+  add(iw,80,1,'წინა ზედა ჩაკერება',[1,0]);
+  add(iw,60,1,'უკანა ჩაკერება',[0,0]);
+  doors(H-22,dw);back(ty=='sink'?'ნიჟარის':'კარადის');
+ }else if(ty=='drw'){
+  const fh=Math.floor((H-22-2*(k-1))/k),id=iw-cfg.dcl,is=D-cfg.dsd;
+  add(H,D,2,'გვერდი',[1,0]);add(iw,D,1,'ძირი',[1,0]);
+  add(iw,80,1,'წინა ზედა ჩაკერება',[1,0]);add(iw,60,1,'უკანა ჩაკერება',[0,0]);
+  add(W-4,fh,k,'უჯრის შუბლი','all','f',slideL(is));
+  add(id,cfg.dh,2*k,'უჯრის წინა/უკანა',[1,0]);add(is,cfg.dh,2*k,'უჯრის გვერდი',[1,0]);
+  B.push({l:is+2*t-bk,w:id-bk,q:k,n:'უჯრის ძირი (დიქტი)'});back('უჯრებიანის');
+ }else if(ty=='wall'||ty=='open'){
+  add(H,D,2,'გვერდი',[1,0]);
+  add(iw,D,2+s,'თავი, ძირი'+(s?', თარო':''),[1,0]);
+  doors(H+18,dw);back(ty=='wall'?'ზედა':'ღია თაროს');
+ }else if(ty=='tall'){
+  add(H,D,2,'გვერდი',[1,0]);add(iw,D,2,'თავი, ძირი',[1,0]);
+  add(iw,80,1,'ქვედა შუბლი',[0,0]);
+  add(iw,D-20,s,'თარო',[1,0]);
+  doors(H-147,Math.round(iw/Math.max(k,1)));back('გარდერობის');
+ }else if(ty=='free'||ty=='tpl'){
+  const V={W,H,D,T:t,K:bk,A:o.A||0,B:o.B||0,C:o.C||0},N=x=>{try{return Math.round(ev(x,V))}catch(e){return 0}};
+  (o.parts||[]).forEach(x=>{const l=N(x.l),w=N(x.w),q=N(x.q),tp=x.t||(x.p?'b':'p');
+   if(tp=='b'){if(q>0)B.push({l,w,q,n:x.n||'დიქტი'})}else add(l,w,q,x.n||'დეტალი',toE(x.e||'0,0'),tp,tp=='f'?slideL(D-cfg.dsd):0)});
+ }else if(ty=='cust'){
+  add(W,H,1,o.name||'დეტალი',o.e==2?[2,0]:o.e==1?[1,0]:o.e==3?'all':[0,0]);
+ }
+ return {P,B};
+}
+const title=m=>(m.name||(TY[m.ty]||{}).n||'ავეჯი')+(m.ty=='cust'||m.ty=='free'?'':' '+fm(m.o.W))+(m.qty>1?' × '+m.qty:'');
+const mult=(r,q)=>({P:r.P.map(p=>({...p,q:rq(p.q*q)})),B:r.B.map(p=>({...p,q:rq(p.q*q)}))});
+function ev(src,V){const s=String(src).replace(/\s+/g,'');let i=0;
+ const F={ceil:Math.ceil,floor:Math.floor,round:Math.round,max:Math.max,min:Math.min};
+ function ex(){let a=tt();while(s[i]=='+'||s[i]=='-'){const o=s[i++],b=tt();a=o=='+'?a+b:a-b}return a}
+ function tt(){let a=u1();while(s[i]=='*'||s[i]=='/'){const o=s[i++],b=u1();a=o=='*'?a*b:a/b}return a}
+ function u1(){if(s[i]=='-'){i++;return -u1()}if(s[i]=='+'){i++;return u1()}return at()}
+ function at(){if(s[i]=='('){i++;const a=ex();if(s[i++]!=')')throw 0;return a}
+  let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){i+=m[0].length;return +m[0]}
+  m=/^[A-Za-z]+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;const nm=m[0];
+  if(s[i]=='('){i++;const a=[];if(s[i]!=')'){do{a.push(ex())}while(s[i]==','&&++i)}if(s[i++]!=')')throw 0;const f=F[nm.toLowerCase()];if(!f)throw 0;return f(...a)}
+  const k=nm.toUpperCase();if(!(k in V))throw 0;return V[k]}
+ const r=ex();if(i<s.length||!isFinite(r))throw 0;return r}
+const ovO=v=>v==null?{}:(Array.isArray(v)||v=='all')?{e:v}:{...v};
+const getR=m=>{const r=gen(m.ty,m.o);const L=[...r.P.map((p,i)=>({...p,i})),...(m.extra||[]).map((x,j)=>({...x,i:'x'+j,t:x.t||'p'}))].map(p=>{const o=ovO(m.ov&&m.ov[p.i]),g=typeof p.i=='number',q={...p};
+ q.ed={l:g&&o.dl!=null,w:g&&o.dw!=null,q:g&&o.dq!=null};
+ if(g){if(o.dl!=null)q.l=p.l+o.dl;if(o.dw!=null)q.w=p.w+o.dw;if(o.dq!=null)q.q=Math.max(0,rq(p.q+o.dq))}
+ else{if(o.l!=null)q.l=o.l;if(o.w!=null)q.w=o.w;if(o.q!=null)q.q=o.q}
+ if(o.n!=null)q.n=o.n;if(o.e!=null)q.e=o.e;if(o.x)q.x=1;return q}).filter(p=>!p.x);return mult({P:L,B:r.B},m.qty)};
 
-        const gt = parseFloat(document.getElementById('gt').value);
-        const gb = parseFloat(document.getElementById('gb').value);
-        const gl = parseFloat(document.getElementById('gl').value);
-        const gr = parseFloat(document.getElementById('gr').value);
+/* ფურნიტურა */
+const kindOf=m=>['base','sink','drw','tall'].includes(m.ty)?'floor':['wall','open'].includes(m.ty)?'wall':m.ty=='tpl'?(m.o.kind||'floor'):'none';
+const hinge=h=>h<=cfg.h1?2:h<=cfg.h2?3:h<=cfg.h3?4:5;
+function hw(m,r){const h={hg:0,hd:0,lg:0,hn:0,pn:0,pl:0,sl:{}};
+ r.P.forEach(p=>{
+  if(p.t=='d'){h.hg+=p.q*hinge(Math.max(p.l,p.w));h.hd+=p.q*cfg.hdl}
+  else if(p.t=='f'){h.hd+=p.q*cfg.hdl;const L=p.sl||slideL((m.o.D||0)-cfg.dsd);h.sl[L]=(h.sl[L]||0)+p.q}
+  else if(p.t=='s')h.pn+=p.q*4});
+ if(['base','wall','open','tall'].includes(m.ty))h.pn+=4*(m.o.s||0)*m.qty;
+ const kd=kindOf(m);
+ if(kd=='floor'){h.lg=(m.o.W>cfg.legW?cfg.legs6:cfg.legs)*m.qty;h.pl=m.o.W*m.qty/1000}
+ if(kd=='wall')h.hn=cfg.hang*m.qty;
+ return h}
 
-        let list = [
-            {n: "გვერდი (ვერტიკალური)", s: `${H_ext} x ${D_ext}`, q: 2},
-            {n: "თავი/ძირი (ჰორიზონტ)", s: `${Wi.toFixed(1)} x ${D_ext}`, q: 2}
-        ];
+/* ჭრის რუკა (ზოლებად დალაგება) */
+function pack(list,SL,SW,rot){
+ const tr=cfg.trim,kf=cfg.kerf,UL=SL-2*tr,UW=SW-2*tr,S=[],bad=[];let used=0;
+ const its=[];
+ list.forEach(p=>{for(let i=0;i<Math.round(p.q);i++){let a=p.l,b=p.w;if(rot&&b>a)[a,b]=[b,a];
+  if(a>UL||b>UW){if(rot&&b<=UL&&a<=UW)[a,b]=[b,a];else{bad.push(p);continue}}
+  its.push({a,b,n:p.n})}});
+ its.sort((x,y)=>y.b-x.b||y.a-x.a);
+ its.forEach(it=>{const {a,b}=it;let ok=false;used+=a*b;
+  for(const sh of S){
+   for(const r of sh.rows){if(b<=r.h&&r.x+a<=UL){sh.items.push({x:r.x,y:r.y,a,b,n:it.n});r.x+=a+kf;ok=true;break}}
+   if(ok)break;
+   if(sh.y+b<=UW){const r={y:sh.y,h:b,x:a+kf};sh.rows.push(r);sh.items.push({x:0,y:sh.y,a,b,n:it.n});sh.y+=b+kf;ok=true;break}
+  }
+  if(!ok){S.push({rows:[{y:0,h:b,x:a+kf}],items:[{x:0,y:0,a,b,n:it.n}],y:b+kf})}
+ });
+ return {S,bad,used};
+}
 
-        const ctxIn = document.getElementById('canvasIn').getContext('2d');
-        const ctxOut = document.getElementById('canvasOut').getContext('2d');
-        ctxIn.clearRect(0,0,400,600); ctxOut.clearRect(0,0,400,600);
-        const sc = Math.min(320/W_ext, 450/H_ext);
-        const ox = 40, oy = 25;
+function calc(){
+ const C=mods.map(m=>{const r=getR(m);return {m,r,h:hw(m,r)}});
+ const P=[],B=[];C.forEach(c=>{c.r.P.forEach(p=>P.push(p));c.r.B.forEach(p=>B.push(p))});
+ const H={hg:0,hd:0,lg:0,hn:0,pn:0,pl:0,sl:{}};
+ C.forEach(c=>{['hg','hd','lg','hn','pn','pl'].forEach(k=>H[k]+=c.h[k]);for(const L in c.h.sl)H.sl[L]=(H.sl[L]||0)+c.h.sl[L]});
+ const area=P.reduce((a,p)=>a+p.l*p.w*p.q,0)/1e6,barea=B.reduce((a,p)=>a+p.l*p.w*p.q,0)/1e6,len=P.reduce((a,p)=>a+mlen(p),0)/1000;
+ return {C,P,B,H,area,barea,len,pf:pack(P,cfg.sl,cfg.sw,!cfg.grain),pb:pack(B,cfg.hl,cfg.hw,!cfg.grain)};
+}
+const grp=L=>{const M={};L.forEach(p=>{const key=p.l+'x'+p.w+'|'+ek(p.e);const g=M[key]||(M[key]={l:p.l,w:p.w,e:p.e||[0,0],q:0,n:[]});g.q=rq(g.q+p.q);if(p.n&&!g.n.includes(p.n))g.n.push(p.n)});return Object.values(M).sort((a,b)=>b.l-a.l||b.w-a.w)};
+const slStr=s=>Object.keys(s).map(Number).sort((a,b)=>a-b).map(L=>`${L}მმ × ${s[L]}`).join(', ');
+const us=(res,SL,SW)=>{const a=res.S.length*SL*SW;return a?Math.round(res.used/a*100):0};
+const hwRows=c=>{const H=c.H,r=[['ანჯამა',H.hg,'ცალი'],['სახელური',H.hd,'ცალი'],['ფეხი',H.lg,'ცალი']];
+ Object.keys(H.sl).map(Number).sort((a,b)=>a-b).forEach(L=>r.push([`სლაიდერი ${L} მმ`,H.sl[L],'წყვილი']));
+ if(H.hn)r.push(['საკიდი (ზედა კარადა)',H.hn,'ცალი']);if(H.pn)r.push(['თაროს საყრდენი',H.pn,'ცალი']);if(H.pl)r.push(['ცოკოლი',+H.pl.toFixed(2),'მეტრი']);return r};
+const matRows=c=>[[`ფილა ${t} მმ (${cfg.sl}×${cfg.sw})`,c.pf.S.length,'ფურცელი',`${c.area.toFixed(2)} მ², გამოყენება ${us(c.pf,cfg.sl,cfg.sw)}%`],[`დიქტი (${cfg.hl}×${cfg.hw})`,c.pb.S.length,'ფურცელი',`${c.barea.toFixed(2)} მ², გამოყენება ${us(c.pb,cfg.hl,cfg.hw)}%`],['ლენტი რეზერვით',+(c.len*(1+cfg.res/100)).toFixed(1),'მეტრი',`სუფთა ${c.len.toFixed(1)} მ + ${cfg.res}%`]];
+const bkStr=B=>B.map(p=>`${fm(p.l)}×${fm(p.w)} ×${p.q}`).join('; ');
 
-        // ბაზისური ხატვა
-        [ctxIn, ctxOut].forEach(ctx => {
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(ox, oy, T*sc, H_ext*sc);
-            ctx.fillRect(ox + (W_ext-T)*sc, oy, T*sc, H_ext*sc);
-            ctx.fillRect(ox + T*sc, oy, (W_ext-2*T)*sc, T*sc);
-            ctx.fillRect(ox + T*sc, oy + (H_ext-T)*sc, (W_ext-2*T)*sc, T*sc);
-        });
+/* ჩანართები */
+const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((x,i)=>`<td${i?'':' class="n"'}>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const ed=(m,f,v,w)=>`<input class="mi" data-m="${m.id}" data-f="${f}" type="number" step="any" min="0" value="${v}" style="width:${w||64}px">`;
+const hdr=m=>{if(m.ty=='cust'||m.ty=='free')return '';let h=`${ed(m,'W',fm(m.o.W))} × ${ed(m,'H',fm(m.o.H))} × ${ed(m,'D',fm(m.o.D))} <small>(${un()})</small>`;
+ if(m.ty!='tpl'){if(TY[m.ty].kl)h+=` ${TY[m.ty].kl} ${ed(m,'k',effK(m),48)}`;if(['base','wall','open','tall'].includes(m.ty))h+=` თარო ${ed(m,'s',m.o.s,48)}`}
+ else h+=(m.o.params||[]).filter(p=>p.label).map(p=>` ${esc(p.label)} ${ed(m,p.k,m.o[p.k]??0,56)}`).join('');
+ return h+` ცალი ${ed(m,'qty',m.qty,48)}`};
+const ico=e=>{const a=e=='all'?2:e[0],b=e=='all'?2:e[1];
+ const ln=(x1,y1,x2,y2,on)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'var(--ac)':'var(--line)'}" stroke-width="${on?3:1.5}"/>`;
+ return `<svg width="34" height="22" viewBox="0 0 34 22" style="vertical-align:middle;margin-right:6px">${ln(3,3,31,3,a>0)}${ln(3,19,31,19,a>1)}${ln(3,3,3,19,b>0)}${ln(31,3,31,19,b>1)}</svg>`};
+const eSel=(e,id,i)=>ico(e)+`<select class="es" data-m="${id}" data-i="${i}">${EO.map(k=>`<option value="${k}"${k==ek(e)?' selected':''}>${edge(toE(k))||'ლენტის გარეშე'}</option>`).join('')}</select>`;
 
-        if (mode === 'cabinet') {
-            // --- კარადა ---
-            const stdH = parseFloat(document.getElementById('std_dist').value);
-            const customIdx = document.getElementById('custom_idx').value;
-            const customVal = parseFloat(document.getElementById('custom_val').value);
-            const dCount = parseInt(document.getElementById('d_count').value);
-            const fType = document.getElementById('f_type_cab').value;
+function tabCab(c){
+ if(!c.C.length)return '<div class="empty">აირჩიე კარადის ტიპი, ჩაწერე ზომა და დააჭირე „დამატებას“. განშლა, დიქტი, ფურნიტურა და ჭრის რუკა ავტომატურად დაითვლება.</div>';
+ return `<div class="leg"><b style="color:var(--ink)">დალენტვა:</b> <b>პირველი</b> = პირველი ზომის მხარე, <b>მეორე</b> = მეორე ზომის მხარე, <b>კრუგზე</b> = ოთხივე. ნარინჯისფერი ზოლი დალენტილი მხარეა. ნებისმიერი უჯრა (ზომა, ცალი, სახელი, ლენტი) შეგიძლია პირდაპირ შეცვალო, ყველაფერი თავისით გადაითვლება.</div>`+
+ c.C.map(({m,r,h})=>{
+  const rows=r.P.map(p=>`<tr><td><input class="pe${p.ed.l?' ed':''}" data-m="${m.id}" data-i="${p.i}" data-f="l" type="number" step="any" value="${fm(p.l)}"></td><td><input class="pe${p.ed.w?' ed':''}" data-m="${m.id}" data-i="${p.i}" data-f="w" type="number" step="any" value="${fm(p.w)}"></td><td><input class="pe${p.ed.q?' ed':''}" style="width:56px" data-m="${m.id}" data-i="${p.i}" data-f="q" type="number" step="any" value="${p.q}"></td><td><input class="pe tx" data-m="${m.id}" data-i="${p.i}" data-f="n" value="${esc(p.n)}"></td><td>${eSel(p.e,m.id,p.i)}</td><td><button class="x" data-m="${m.id}" data-d="${p.i}" aria-label="წაშლა">×</button></td></tr>`).join('');
+  const pl=r.B.length?`<div class="ply"><b>დიქტი (ზურგი):</b> ${r.B.map(p=>`${fm(p.l)} × ${fm(p.w)} — ${p.q} ცალი (${esc(p.n)})`).join(' &nbsp;|&nbsp; ')}</div>`:'';
+  const hl=[['ანჯამა',h.hg],['სახელური',h.hd],['ფეხი',h.lg],['საკიდი',h.hn],['თაროს საყრდენი',h.pn]].filter(x=>x[1]).map(x=>`${x[0]} <b>${x[1]}</b>`);
+  if(Object.keys(h.sl).length)hl.push(`სლაიდერი (წყვილი) <b>${slStr(h.sl)}</b>`);
+  return `<div class="card mod"><div class="mh"><div><b>${esc(title(m))}</b><div class="mp">${hdr(m)}</div></div><div style="white-space:nowrap">${manual(m)?`<button class="x" data-rs="${m.id}" title="ავტომატურ ზომებზე დაბრუნება" aria-label="ავტომატურ ზომებზე დაბრუნება">↺</button>`:''}<button class="x" data-dup="${m.id}" aria-label="დუბლირება" title="დუბლირება">⧉</button><button class="x" data-id="${m.id}" aria-label="წაშლა">×</button></div></div><div class="tw"><table><tr><th>${un()}</th><th>${un()}</th><th>ცალი</th><th>დეტალი</th><th>დალენტვა</th><th></th></tr>${rows}</table></div><button class="btn" data-ax="${m.id}" style="margin-top:8px;padding:5px 10px;font-size:13px">+ დეტალი</button>${pl}${hl.length?`<div class="hwl">${hl.join(' · ')}</div>`:''}</div>`}).join('');
+}
+function tabHw(c){
+ if(!c.C.length)return '<div class="empty">ჯერ დაამატე კარადები.</div>';
+ const mr=matRows(c);
+ return `<h3 style="margin-top:0">ფურნიტურა: ჯამი</h3>`+tbl(['დასახელება','რაოდენობა','ერთეული'],hwRows(c))+
+ `<h3>მასალა</h3>`+tbl(['დასახელება','რაოდენობა','ერთეული','დეტალები'],mr)+
+ `<h3>დიქტის (ზურგის) ზომები: კარადები და უჯრები</h3>`+tbl([un(),un(),'ცალი','დასახელება'],grp(c.B).map(g=>[fm(g.l),fm(g.w),g.q,esc(g.n.join(', '))]))+
+ `<h3>კარადების მიხედვით</h3>`+tbl(['კარადა','ანჯამა','სახელური','ფეხი','სლაიდერი (წყვილი)','საკიდი','დიქტი'],c.C.map(x=>[esc(title(x.m)),x.h.hg,x.h.hd,x.h.lg,slStr(x.h.sl)||'—',x.h.hn||'—',bkStr(x.r.B)||'—']));
+}
+function tabGrp(c){
+ if(!c.C.length)return '<div class="empty">ჯერ დაამატე კარადები.</div>';
+ const G=grp(c.P);
+ return `<p class="hp">ყველა კარადის ერთნაირი დეტალი ერთად (ზომით და ლენტით), საჭრელად მოსახერხებელია. სულ: ${G.length} სახეობა, ${rq(c.P.reduce((a,p)=>a+p.q,0))} დეტალი.</p>`+tbl([un(),un(),'ცალი','დეტალი','დალენტვა'],G.map(g=>[fm(g.l),fm(g.w),g.q,esc(g.n.join(', ')),edge(g.e)||'—']));
+}
+function sheets(res,SL,SW){
+ const tr=cfg.trim,fs=Math.max(18,SL/90);
+ return (res.bad.length?`<div class="warn">${res.bad.length} დეტალი ფურცელზე ვერ ეტევა (ზომა აღემატება ფურცელს).</div>`:'')+res.S.map((s,i)=>{
+  const used=s.items.reduce((a,p)=>a+p.a*p.b,0),pc=Math.round(used/(SL*SW)*100);
+  const rc=s.items.map(p=>`<rect x="${p.x+tr}" y="${p.y+tr}" width="${p.a}" height="${p.b}" fill="var(--acs)" stroke="var(--ac)" stroke-width="3"/>`+(p.b>fs*1.6&&p.a>fs*5?`<text x="${p.x+tr+p.a/2}" y="${p.y+tr+p.b/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="currentColor">${fm(p.a)}×${fm(p.b)}</text>`:'')).join('');
+  return `<div class="sheet"><b>ფურცელი ${i+1}</b> <small style="color:var(--mut)">გამოყენება ${pc}% · ${s.items.length} დეტალი</small><svg viewBox="0 0 ${SL} ${SW}"><rect width="${SL}" height="${SW}" fill="none" stroke="currentColor" stroke-width="4"/>${rc}</svg></div>`}).join('');
+}
+function tabCut(c){
+ if(!c.C.length)return '<div class="empty">ჯერ დაამატე კარადები.</div>';
+ return `<p class="hp">ავტომატური ჭრის რუკა (ზოლებად დალაგება, ხერხი ${cfg.kerf} მმ, კიდეებზე ${cfg.trim} მმ). რუკა მიახლოებითია, ზუსტი ოპტიმიზაცია ჭრის პროგრამაში გააკეთე. პარამეტრებში ცვლი ფურცლის ზომას და ტექსტურას.</p><h3 style="margin-top:0">ფილა ${t} მმ: ${c.pf.S.length} ფურცელი</h3>${sheets(c.pf,cfg.sl,cfg.sw)}<h3>დიქტი: ${c.pb.S.length} ფურცელი</h3>${sheets(c.pb,cfg.hl,cfg.hw)}`;
+}
+const TABS=[['cab','კარადები'],['wp','კედლის დაგეგმვა'],['hw','ფურნიტურა და მასალა'],['grp','კრებსითი განშლა'],['cut','ჭრის რუკა'],['v3','3D ხედი']];
+function pe(id,i,f,v){const m=mods.find(x=>x.id==id);m.ov=m.ov||{};const c=ovO(m.ov[i]),gi=/^\d+$/.test(String(i));
+ if(gi&&(f=='l'||f=='w'||f=='q')){const b=gen(m.ty,m.o).P[+i];if(b){const nv=f=='q'?rq(v/m.qty):v,d=rq(nv-b[f]),key='d'+f;if(d)c[key]=d;else delete c[key]}}
+ else{if(f=='q')v=rq(v/m.qty);c[f]=v}
+ if(Object.keys(c).length)m.ov[i]=c;else delete m.ov[i];save();render()}
+function bindCab(){const L=$('list');
+ L.querySelectorAll('.x[data-id]').forEach(b=>b.onclick=()=>{mods=mods.filter(m=>m.id!=b.dataset.id);save();render()});
+ L.querySelectorAll('[data-dup]').forEach(b=>b.onclick=()=>{const i=mods.findIndex(m=>m.id==b.dataset.dup),c=JSON.parse(JSON.stringify(mods[i]));c.id=Date.now()+Math.random();mods.splice(i+1,0,c);save();render()});
+ L.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const m=mods.find(x=>x.id==b.dataset.rs);delete m.ov;delete m.extra;delete m.o.ka;save();render()});
+ L.querySelectorAll('.es').forEach(s=>s.onchange=()=>pe(s.dataset.m,s.dataset.i,'e',toE(s.value)));
+ L.querySelectorAll('.pe').forEach(s=>s.onchange=()=>{const f=s.dataset.f;pe(s.dataset.m,s.dataset.i,f,f=='n'?s.value:f=='q'?(+s.value||0):Math.round((+s.value||0)*u))});
+ L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pe(b.dataset.m,b.dataset.d,'x',1));
+ L.querySelectorAll('[data-ax]').forEach(b=>b.onclick=()=>{const m=mods.find(x=>x.id==b.dataset.ax);(m.extra=m.extra||[]).push({l:0,w:0,q:1,n:'დეტალი',e:[0,0]});save();render()});
+ L.querySelectorAll('.mi').forEach(s=>s.onchange=()=>{const m=mods.find(x=>x.id==s.dataset.m),f=s.dataset.f,v=+s.value||0;if(f=='qty')m.qty=Math.max(1,Math.round(v));else{m.o[f]=['W','H','D'].includes(f)?Math.round(v*u):v;if(f=='k')m.o.ka=false}save();render()});
+}
+function render(){
+ const c=calc();
+ if(c.C.length){const H=c.H,n=rq(c.P.reduce((a,p)=>a+p.q,0)),sl=Object.values(H.sl).reduce((a,b)=>a+b,0);
+  $('sum').innerHTML=[[c.C.length,'კარადა'],[n,'დეტალი'],[c.pf.S.length,'ფილის ფურცელი ('+c.area.toFixed(1)+' მ²)'],[c.pb.S.length,'დიქტის ფურცელი ('+c.barea.toFixed(1)+' მ²)'],[(c.len*(1+cfg.res/100)).toFixed(1)+' მ','ლენტი (+'+cfg.res+'%)'],[H.hg,'ანჯამა'],[H.hd,'სახელური'],[H.lg,'ფეხი'],[sl,'სლაიდერი (წყვილი)']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+ }else $('sum').innerHTML='';
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k==tab?'on':''}" data-k="${k}">${n}</button>`).join('');
+ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;render()});
+ $('list').innerHTML=({cab:tabCab,hw:tabHw,grp:tabGrp,cut:tabCut,v3:tab3D,wp:tabWp}[tab])(c);
+ if(tab=='cab')bindCab();
+ if(tab=='v3')mount3();
+ if(tab=='wp')bindWp();
+}
 
-            let nShelves = Math.floor(Hi / (stdH + T));
-            let nSections = nShelves + 1;
-            
-            const sel = document.getElementById('custom_idx');
-            const last = sel.value; sel.innerHTML = '<option value="none">არცერთი</option>';
-            for(let i=0; i<nSections; i++) { let o=document.createElement('option'); o.value=i; o.text=`სექცია ${i+1}`; sel.add(o); }
-            sel.value = last;
+/* ===== 3D ხედი, ფერები, განლაგება ===== */
+const PAL=[['თეთრი','#f4f2ec'],['ბეჟი','#d9cdb8'],['მუხა','#b98e5c'],['კაკალი','#6b4a32'],['ნაცრისფერი','#9aa0a4'],['გრაფიტი','#3a3f44'],['შავი','#1d1f21'],['ლურჯი','#3d5a73'],['მწვანე','#5f7a5c'],['ბორდო','#8a3b34']];
+const R3={S:.001,az:.45,el:.38,dist:4,tg:null,items:[],pos:{},fitted:false,q:0,bb:null};
+let sel3=null;
+const k3=m=>m.ty=='cust'?'flat':kindOf(m)=='wall'?'wall':'floor';
+const dim3=m=>m.ty=='cust'?{w:m.o.W,d:m.o.H,h:t}:{w:m.o.W,d:m.o.D||300,h:m.o.H};
+const colOf=m=>({b:(m.col&&m.col.b)||v3.bc,f:(m.col&&m.col.f)||v3.fc});
+const shade=(c,f)=>'#'+new THREE.Color(c).multiplyScalar(f||.82).getHexString();
+const cur3=()=>R3.items.find(x=>x.key==sel3);
+const name3=it=>(it.m.name||(TY[it.m.ty]||{}).n||'ავეჯი')+' '+fm(it.m.o.W)+(it.n>1?' #'+(it.i+1):'');
+const ab3=(it,p)=>{const r=Math.round((((p.r||0)%360)+360)%360/90)%2!==0,w=r?it.d:it.w,d=r?it.w:it.d;return{x0:p.x-w/2,x1:p.x+w/2,z0:p.z-d/2,z1:p.z+d/2,w,d}};
+function inst3(){const L=[];mods.forEach(m=>{const n=Math.max(1,Math.round(m.qty||1)),d=dim3(m);for(let i=0;i<n;i++)L.push({key:m.id+':'+i,m,i,n,w:d.w,d:d.d,h:d.h,kd:k3(m)})});return L}
+function pos3(L){
+ if(!v3.lay)v3.lay={};const lay=v3.lay,keys=new Set(L.map(x=>x.key));
+ Object.keys(lay).forEach(k=>{if(!keys.has(k))delete lay[k]});
+ const ex={floor:0,wall:0,flat:0},A={};
+ L.forEach(it=>{if(lay[it.key])ex[it.kd]=Math.max(ex[it.kd],ab3(it,lay[it.key]).x1)});
+ L.forEach(it=>{if(lay[it.key])return;const c=ex[it.kd];
+  A[it.key]=it.kd=='wall'?{x:c+it.w/2,z:it.d/2,y:v3.hy,r:0}:it.kd=='flat'?{x:c+it.w/2,z:900+it.d/2,y:0,r:0}:{x:c+it.w/2,z:it.d/2,y:0,r:0};
+  ex[it.kd]=c+it.w});
+ const P={};L.forEach(it=>{P[it.key]=lay[it.key]||A[it.key]});return P}
+function build3(m){
+ const o=m.o,W=o.W,H=o.H,D=o.D||300,T=t,iw=W-2*T,S=R3.S,cl=colOf(m),ty=m.ty;
+ const g=new THREE.Group();
+ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.02});
+ const mb=M(cl.b),mf=M(cl.f),mk=M(shade(cl.b,.8)),mh=new THREE.MeshStandardMaterial({color:v3.hc,roughness:.3,metalness:.85});
+ const add=(w,h,d,x,y,z,mt)=>{const ge=new THREE.BoxGeometry(w*S,h*S,d*S),me=new THREE.Mesh(ge,mt);me.position.set(x*S,y*S,z*S);me.castShadow=true;me.receiveShadow=true;
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(ge),R3.em);ed.raycast=()=>{};me.add(ed);g.add(me);return me};
+ if(ty=='cust'){add(W,T,H,0,T/2,0,mb);return g}
+ const k=effK(m);let dd=0,ff=0,ss=o.s||0;
+ if(ty=='tpl'||ty=='free'){gen(ty,o).P.forEach(p=>{if(p.t=='d')dd+=Math.round(p.q);else if(p.t=='f')ff+=Math.round(p.q);else if(p.t=='s')ss+=Math.round(p.q)})}
+ else if(ty=='drw')ff=k||0;else dd=k||0;
+ const top=!(ty=='base'||ty=='sink'||ty=='drw');
+ /* კორპუსი */
+ add(T,H,D,-W/2+T/2,H/2,0,mb);add(T,H,D,W/2-T/2,H/2,0,mb);
+ add(iw,T,D,0,T/2,0,mb);
+ if(top)add(iw,T,D,0,H-T/2,0,mb);else{add(iw,T,80,0,H-T/2,D/2-40,mb);add(iw,T,60,0,H-T/2,-D/2+30,mb)}
+ for(let i=1;i<=ss;i++)add(iw,T,D-34,0,H*i/(ss+1),-13,mb);
+ add(iw,Math.max(H-2*T,1),4,0,H/2,-D/2+2,mk);
+ /* ფასადი */
+ const zf=D/2+T/2+.5,hand=(x,y,v)=>v?add(10,128,14,x,y,D/2+T+7,mh):add(128,10,14,x,y,D/2+T+7,mh);
+ let bot=11,tp=H-11;if(ty=='wall'){bot=-16;tp=H+2}else if(ty=='tall'){bot=100;tp=H-47}
+ if(ff>0){const fh=Math.max(20,dd>0?Math.min(180,Math.floor((tp-bot)/(ff+2))):Math.floor((tp-bot-2*(ff-1))/ff));
+  for(let i=0;i<ff;i++){const yt=tp-i*(fh+2);add(W-4,fh,T,0,yt-fh/2,zf,mf);hand(0,yt-35,false)}
+  tp-=ff*(fh+2)}
+ if(dd>0){const h=tp-bot,w=W/dd;
+  for(let i=0;i<dd;i++){const x=-W/2+w*(i+.5);add(w-3,h,T,x,bot+h/2,zf,mf);
+   const hx=i%2==0?x+(w-3)/2-26:x-(w-3)/2+26,hy=ty=='wall'?bot+95:ty=='tall'?Math.min(1050,bot+h/2):bot+h-95;
+   hand(hx,hy,true)}}
+ return g}
+function init3(){
+ const host=document.createElement('div');host.className='v3host';
+ const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+ host.appendChild(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.05,200);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x9a9488,.8));
+ const dl=new THREE.DirectionalLight(0xffffff,.7);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);
+ const sh=dl.shadow.camera;sh.left=-6;sh.right=6;sh.top=6;sh.bottom=-6;sh.near=.5;sh.far=30;dl.shadow.bias=-.0005;sc.add(dl);sc.add(dl.target);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0xd8d3c8,roughness:.95}));fl.rotation.x=-Math.PI/2;fl.position.y=-.001;fl.receiveShadow=true;sc.add(fl);
+ const gr=new THREE.GridHelper(40,80,0x8a8a80,0x8a8a80);gr.material.transparent=true;gr.material.opacity=.18;sc.add(gr);
+ const wl=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xe9e6df,roughness:.95}));wl.receiveShadow=true;sc.add(wl);
+ const cab=new THREE.Group();sc.add(cab);const app=new THREE.Group();sc.add(app);
+ Object.assign(R3,{host,r,sc,cam,dl,wl,cab,app,tg:new THREE.Vector3(0,.8,0),em:new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.28}),rc:new THREE.Raycaster()});
+ const cv=r.domElement,P=new Map();let mode='',drag=null,moved=0,pd=0,pm=null;
+ const ndc=e=>{const b=cv.getBoundingClientRect();return new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-((e.clientY-b.top)/b.height)*2+1)};
+ const pick=e=>{R3.rc.setFromCamera(ndc(e),cam);const h=R3.rc.intersectObjects(cab.children,true);if(!h.length)return null;
+  let o=h[0].object;while(o&&!o.userData.key)o=o.parent;return o?{it:R3.items.find(x=>x.key==o.userData.key),pt:h[0].point}:null};
+ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+  if(P.size==2){mode='pinch';drag=null;const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);pm={x:(a.x+b.x)/2,y:(a.y+b.y)/2};return}
+  if(e.button==2||e.button==1||e.shiftKey){mode='pan';return}
+  const h=pick(e);
+  if(h&&h.it){sel3=h.it.key;hl3();ui3();
+   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-h.pt.y),pt=new THREE.Vector3(),p=R3.pos[h.it.key];
+   if(!R3.rc.ray.intersectPlane(pl,pt))pt.set(p.x*R3.S,0,p.z*R3.S);
+   mode='drag';drag={it:h.it,pl,ox:pt.x/R3.S-p.x,oz:pt.z/R3.S-p.z,any:false};
+  }else mode='orbit'});
+ cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;
+  const dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(mode=='orbit'){R3.az-=dx*.006;R3.el=Math.max(.02,Math.min(1.55,R3.el+dy*.006));cam3()}
+  else if(mode=='pan')pan3(dx,dy);
+  else if(mode=='pinch'&&P.size>=2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+   if(pd>0&&d>0)R3.dist=Math.max(.5,Math.min(30,R3.dist*pd/d));pan3(m.x-pm.x,m.y-pm.y);pd=d;pm=m}
+  else if(mode=='drag'&&drag&&moved>3){
+   R3.rc.setFromCamera(ndc(e),cam);const pt=new THREE.Vector3();if(!R3.rc.ray.intersectPlane(drag.pl,pt))return;
+   if(!drag.any){freeze3();drag.any=true}
+   const p=R3.pos[drag.it.key];p.x=pt.x/R3.S-drag.ox;p.z=pt.z/R3.S-drag.oz;snap3(drag.it,p);p.x=Math.round(p.x);p.z=Math.round(p.z);
+   apply3(drag.it);fillSel()}});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(mode=='drag'&&drag&&drag.any){save();fillSel()}
+  else if(mode=='orbit'&&moved<4&&sel3){sel3=null;hl3();ui3()}
+  mode=P.size?'none':'';if(!P.size)drag=null};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();R3.dist=Math.max(.5,Math.min(30,R3.dist*Math.exp(e.deltaY*.0012)));cam3()},{passive:false});
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ if(window.ResizeObserver)new ResizeObserver(size3).observe(host);else window.addEventListener('resize',size3)}
+function snap3(it,p){const a=ab3(it,p),T=40;let dx=1e9,dz=1e9;
+ const tr=(arr,cur)=>{arr.forEach(([m,n])=>{const d=n-m;if(Math.abs(d)<Math.abs(cur.v)&&Math.abs(d)<T)cur.v=d})};
+ const cx={v:dx},cz={v:dz};
+ R3.items.forEach(o=>{if(o===it)return;const b=ab3(o,R3.pos[o.key]);
+  tr([[a.x0,b.x1],[a.x1,b.x0],[a.x0,b.x0],[a.x1,b.x1]],cx);
+  tr([[a.z0,b.z1],[a.z1,b.z0],[a.z0,b.z0],[a.z1,b.z1]],cz)});
+ tr([[a.z0,0]],cz);
+ if(Math.abs(cx.v)<T)p.x+=cx.v;if(Math.abs(cz.v)<T)p.z+=cz.v}
+function freeze3(){R3.items.forEach(it=>{if(!v3.lay[it.key])v3.lay[it.key]={...R3.pos[it.key]};R3.pos[it.key]=v3.lay[it.key]})}
+function req3(){if(!R3.r||R3.q)return;R3.q=1;requestAnimationFrame(()=>{R3.q=0;R3.r.render(R3.sc,R3.cam)})}
+function cam3(){const c=Math.cos(R3.el),d=R3.dist,g=R3.tg;R3.cam.position.set(g.x+d*Math.sin(R3.az)*c,g.y+d*Math.sin(R3.el),g.z+d*Math.cos(R3.az)*c);R3.cam.lookAt(g);R3.cam.updateMatrixWorld();req3()}
+function pan3(dx,dy){const k=R3.dist*.0014,c=R3.cam;c.updateMatrixWorld();
+ const rx=new THREE.Vector3().setFromMatrixColumn(c.matrix,0),uy=new THREE.Vector3().setFromMatrixColumn(c.matrix,1);
+ R3.tg.addScaledVector(rx,-dx*k).addScaledVector(uy,dy*k);cam3()}
+function size3(){const h=R3.host;if(!h||!R3.r)return;const w=h.clientWidth,ht=h.clientHeight;if(!w||!ht)return;R3.r.setSize(w,ht,false);R3.cam.aspect=w/ht;R3.cam.updateProjectionMatrix();req3()}
+function env3(){const S=R3.S,L=R3.items;if(!L.length)return;let x0=1e9,x1=-1e9,y1=0,z1=0;
+ L.forEach(it=>{const p=R3.pos[it.key],a=ab3(it,p);x0=Math.min(x0,a.x0);x1=Math.max(x1,a.x1);y1=Math.max(y1,(p.y||0)+it.h);z1=Math.max(z1,a.z1)});
+ if(wp.L>0){x0=Math.min(x0,0);x1=Math.max(x1,wp.L)}
+ R3.bb={x0,x1,y1,z1};const WH=wp.H>0?wp.H:2800,w=wp.L>0?wp.L:Math.max(x1-x0+1200,2400),cx=(x0+x1)/2;
+ R3.wl.visible=!!v3.wall;R3.wl.scale.set(w*S,WH*S,20*S);R3.wl.position.set(cx*S,WH/2*S,-12*S);
+ R3.dl.position.set((cx+2500)*S,5.2,(z1+3500)*S);R3.dl.target.position.set(cx*S,.8,0);R3.dl.target.updateMatrixWorld();req3()}
+function fit3(){env3();const b=R3.bb;if(!b)return;const S=R3.S,w=(b.x1-b.x0)*S,h=b.y1*S,d=b.z1*S;
+ R3.tg.set((b.x0+b.x1)/2*S,h/2,d/2);let dist=Math.hypot(w,h,d)/2/Math.sin(R3.cam.fov*Math.PI/360);if(R3.cam.aspect<1)dist/=R3.cam.aspect;
+ R3.dist=Math.max(1.6,dist);R3.fitted=true;cam3()}
+const view3=n=>{R3.az=n=='persp'?.45:0;R3.el=n=='top'?1.55:n=='front'?.03:.38;fit3()};
+function hl3(){if(R3.hl){R3.sc.remove(R3.hl);R3.hl.geometry.dispose();R3.hl=null}
+ const it=cur3();if(it&&it.g){const h=new THREE.BoxHelper(it.g,0xc2551d);h.raycast=()=>{};R3.sc.add(h);R3.hl=h}req3()}
+function apply3(it){const p=R3.pos[it.key],S=R3.S;it.g.position.set(p.x*S,(p.y||0)*S,p.z*S);it.g.rotation.y=(p.r||0)*Math.PI/180;it.g.updateMatrixWorld(true);if(it.key==sel3)hl3();env3()}
+function rebuild3(){
+ while(R3.cab.children.length){const c=R3.cab.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==R3.em)o.material.dispose()})}
+ const L=inst3();R3.items=L;R3.pos=pos3(L);
+ if(sel3&&!L.find(x=>x.key==sel3))sel3=null;
+ L.forEach(it=>{const g=build3(it.m);g.userData.key=it.key;it.g=g;R3.cab.add(g);const p=R3.pos[it.key],S=R3.S;g.position.set(p.x*S,(p.y||0)*S,p.z*S);g.rotation.y=(p.r||0)*Math.PI/180});
+ R3.cab.updateMatrixWorld(true);app3();env3();if(!R3.fitted)fit3();hl3()}
+function app3(){const S=R3.S;
+ while(R3.app.children.length){const c=R3.app.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==R3.em)o.material.dispose()})}
+ (wp.gaps||[]).forEach(a=>{const ge=new THREE.BoxGeometry(a.w*S,a.h*S,a.d*S),me=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({color:0x3d434a,roughness:.5,metalness:.4}));
+  me.position.set((a.x+a.w/2)*S,a.h/2*S,a.d/2*S);me.castShadow=true;me.receiveShadow=true;me.raycast=()=>{};
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(ge),R3.em);ed.raycast=()=>{};me.add(ed);R3.app.add(me)})}
+function fillSel(){const it=cur3();if(!it)return;const p=R3.pos[it.key],a=ab3(it,p),set=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=v};
+ set('v3_x',fm(Math.round(a.x0)));set('v3_z',fm(Math.round(a.z0)));set('v3_y',fm(Math.round(p.y||0)))}
+const palH=sl=>PAL.map(([n,c])=>`<button type="button" class="swb" data-for="${sl}" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('');
+function drawSel(){const e=$('v3_sel');if(!e)return;const it=cur3();
+ if(!it){e.innerHTML='<div class="hp">აირჩიე კარადა სიიდან ან დააკლიკე 3D ხედში. გადასატანად გადაათრიე მაუსით, ზუსტი მნიშვნელობისთვის გამოიყენე ველები.</div>';return}
+ const cl=colOf(it.m),L=(id,l,v)=>`<label>${l}<input id="${id}" data-p="${id.slice(3)}" type="number" step="any" value="${v}"></label>`,p=R3.pos[it.key],a=ab3(it,p);
+ e.innerHTML=`<div style="margin:10px 0 6px"><b>${esc(name3(it))}</b></div>
+ <div class="f" style="grid-template-columns:1fr 1fr 1fr">${L('v3_x','მარცხნიდან ('+un()+')',fm(Math.round(a.x0)))}${L('v3_z','კედლიდან ('+un()+')',fm(Math.round(a.z0)))}${L('v3_y','იატაკიდან ('+un()+')',fm(Math.round(p.y||0)))}</div>
+ <div class="r2" style="margin:8px 0"><button class="btn" data-a="rl">⟲ 90°</button><button class="btn" data-a="rr">⟳ 90°</button></div>
+ <div class="hp" style="margin-top:10px"><b>ფერი მხოლოდ ამ კარადისთვის</b></div>
+ <div class="v3c"><label>კორპუსი<input id="v3_sb" type="color" data-s="b" value="${cl.b}"></label><div class="sw">${palH('#v3_sb')}</div></div>
+ <div class="v3c"><label>ფასადი<input id="v3_sf" type="color" data-s="f" value="${cl.f}"></label><div class="sw">${palH('#v3_sf')}</div></div>
+ <button class="btn" data-a="creset" style="margin-top:6px">↺ საერთო ფერებზე დაბრუნება</button>`}
+function ui3(){const e=$('v3list');if(e)e.innerHTML=R3.items.map(it=>`<button type="button" class="c3${it.key==sel3?' on':''}" data-k="${it.key}">${esc(name3(it))}</button>`).join('');drawSel()}
+function tab3D(c){
+ if(!c.C.length)return '<div class="empty">ჯერ დაამატე კარადა. შემდეგ აქ ნახავ 3D-ში, შეარჩევ ფერებს და განალაგებ.</div>';
+ return `<div class="v3root" id="v3root">
+ <div class="v3bar"><button class="btn" data-a="persp">პერსპექტივა</button><button class="btn" data-a="front">წინიდან</button><button class="btn" data-a="top">ზემოდან</button><button class="btn" data-a="fit">მთლიანად</button><button class="btn p" data-a="auto">ავტო განლაგება</button></div>
+ <div id="v3slot"></div>
+ <div class="hp">კარადის გადასატანად გადაათრიე (კიდეებზე თავისით მიეკვრება). ბრუნვა: გადაათრიე ცარიელ ადგილას. მასშტაბი: ბორბალი ან ორი თითი. გადაადგილება: მარჯვენა ღილაკი ან Shift.</div>
+ <div class="v3grid">
+ <div class="card"><h3 style="margin-top:0">ფერები (ყველა კარადა)</h3>
+  <div class="v3c"><label>კორპუსი<input type="color" data-g="bc" value="${v3.bc}"></label><div class="sw">${palH('[data-g=bc]')}</div></div>
+  <div class="v3c"><label>ფასადი (კარი, უჯრა)<input type="color" data-g="fc" value="${v3.fc}"></label><div class="sw">${palH('[data-g=fc]')}</div></div>
+  <div class="v3c"><label>სახელური<input type="color" data-g="hc" value="${v3.hc}"></label></div>
+ </div>
+ <div class="card"><h3 style="margin-top:0">განლაგება</h3>
+  <div class="f"><label class="ck" style="grid-column:1/-1"><input type="checkbox" data-w="wall"${v3.wall?' checked':''}> კედლის ჩვენება</label>
+  <label style="grid-column:1/-1">ზედა კარადების სიმაღლე იატაკიდან (${un()})<input type="number" step="any" data-w="hy" value="${fm(v3.hy)}"></label></div>
+  <div class="hp" style="margin-top:10px">კარადები:</div><div id="v3list" class="v3l"></div>
+  <div id="v3_sel"></div>
+ </div></div></div>`}
+function bind3(){const root=$('v3root');if(!root)return;
+ root.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.g){v3[el.dataset.g]=el.value;save();rebuild3()}
+  else if(el.dataset.s){const it=cur3();if(it){it.m.col=it.m.col||{};it.m.col[el.dataset.s]=el.value;save();rebuild3()}}});
+ root.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.w=='wall'){v3.wall=el.checked?1:0;save();env3()}
+  else if(el.dataset.w=='hy'){v3.hy=Math.max(0,Math.round((+el.value||0)*u));R3.items.forEach(it=>{if(it.kd=='wall'&&v3.lay[it.key])v3.lay[it.key].y=v3.hy});save();rebuild3()}
+  else if(el.dataset.p){const it=cur3();if(!it)return;freeze3();const p=R3.pos[it.key],a=ab3(it,p),v=Math.round((+el.value||0)*u),f=el.dataset.p;
+   if(f=='x')p.x=v+a.w/2;else if(f=='z')p.z=v+a.d/2;else p.y=Math.max(0,v);apply3(it);save()}});
+ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){const inp=root.querySelector(b.dataset.for);if(inp){inp.value=b.dataset.c;inp.dispatchEvent(new Event('input',{bubbles:true}))}return}
+  if(b.dataset.k){sel3=b.dataset.k;hl3();ui3();return}
+  const a=b.dataset.a;if(!a)return;
+  if(a=='auto'){v3.lay={};save();rebuild3();fit3();ui3()}
+  else if(a=='fit')fit3();
+  else if(a=='persp'||a=='front'||a=='top')view3(a);
+  else if(a=='rl'||a=='rr'){const it=cur3();if(!it)return;freeze3();const p=R3.pos[it.key];p.r=(((p.r||0)+(a=='rr'?90:270))%360);apply3(it);save();fillSel()}
+  else if(a=='creset'){const it=cur3();if(!it)return;delete it.m.col;save();rebuild3();drawSel()}});
+}
+function mount3(){const sl=$('v3slot');if(!sl)return;
+ if(typeof THREE=='undefined'){sl.innerHTML='<div class="empty">3D ბიბლიოთეკა ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და გვერდი განაახლე.</div>';return}
+ if(!R3.r)init3();
+ sl.appendChild(R3.host);
+ R3.sc.background=new THREE.Color((getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fbfcfa').trim());
+ size3();rebuild3();bind3();ui3()}
 
-            let heights = [];
-            if(customIdx !== 'none') {
-                let rem = Hi - (customVal + (nShelves*T));
-                let other = rem / (nSections-1);
-                for(let i=0; i<nSections; i++) heights.push(i==customIdx ? customVal : other);
-            } else {
-                let eq = (Hi - (nShelves*T)) / nSections;
-                for(let i=0; i<nSections; i++) heights.push(eq);
-            }
+/* ===== კედლის დაგეგმვა ===== */
+const WT={sink:'ნიჟარის კარადა',drw:'უჯრებიანი',base:'კარადა (კარებიანი)',tall:'სვეტი / გარდერობი',gap:'გაზქურა / ტექნიკა (ცარიელი ადგილი)',wall:'ზედა კარადა',open:'ღია თარო'};
+const WDEF={sink:800,drw:500,base:600,tall:600,gap:800,wall:600,open:400};
+let wpMsg=[];
+const wpSum=R=>R.reduce((a,r)=>a+(+r.w||0),0);
+function wpInfoTxt(R){const s=wpSum(R),rem=wp.L-s;return `სულ ${fm(s)} ${un()}`+(wp.L?` · კედელი ${fm(wp.L)} · `+(rem>=0?`დარჩენილი ${fm(rem)}`:`<b style="color:var(--ac)">გადაცდა ${fm(-rem)}</b>`):'')}
+function wpInfo(){const a=$('wp_ib'),b=$('wp_iu');if(a)a.innerHTML=wpInfoTxt(wp.rows);if(b)b.innerHTML=wpInfoTxt(wp.urows)}
+function parseWp(str,g){const out=[];
+ String(str).split(/[,;\n+]+/).forEach(tok=>{tok=tok.trim();if(!tok)return;const m=/(\d+(?:[.,]\d+)?)/.exec(tok);if(!m)return;
+  const w=Math.round(parseFloat(m[1].replace(',','.'))*u);if(!w)return;const wd=tok.replace(m[0],'').trim().toLowerCase();
+  let t=g=='rows'?'base':'wall',n='';
+  if(/ნიჟარ/.test(wd))t='sink';else if(/უჯრ/.test(wd))t='drw';else if(/გაზ|ქურ|ღუმ/.test(wd)){t='gap';n='გაზქურა'}
+  else if(/მაცივ/.test(wd)){t='gap';n='მაცივარი'}else if(/გამწოვ/.test(wd)){t='gap';n='გამწოვი'}
+  else if(/სვეტ|გარდერობ|პენალ/.test(wd))t='tall';else if(/ღია|თარო/.test(wd))t='open';
+  if(g=='urows'&&(t=='sink'||t=='drw'||t=='tall'))t='wall';
+  if(g=='rows'&&(t=='wall'||t=='open'))t='base';
+  out.push({t,w,k:0,n})});
+ return out}
+function wrows(g){const types=g=='rows'?['sink','drw','base','tall','gap']:['wall','open','gap'];
+ return wp[g].map((r,i)=>{const at=`data-wr="${g}" data-i="${i}"`;
+  const kc=r.t=='gap'?`<input class="mi" style="width:130px" placeholder="სახელი" ${at} data-f="n" value="${esc(r.n||'')}">`:r.t=='open'?'':`<input class="mi" type="number" min="0" style="width:60px" placeholder="ავტო" title="კარების / უჯრების რაოდენობა" ${at} data-f="k" value="${r.k||''}">`;
+  return `<tr><td><select class="es" ${at} data-f="t">${types.map(x=>`<option value="${x}"${x==r.t?' selected':''}>${WT[x]}</option>`).join('')}</select></td><td><input class="mi" type="number" step="any" min="0" style="width:80px" ${at} data-f="w" value="${fm(r.w)}"></td><td>${kc}</td><td style="white-space:nowrap"><button class="x" data-wmv="${g}" data-i="${i}" data-d="-1" aria-label="ზემოთ">↑</button><button class="x" data-wmv="${g}" data-i="${i}" data-d="1" aria-label="ქვემოთ">↓</button><button class="x" data-wdel="${g}" data-i="${i}" aria-label="წაშლა">×</button></td></tr>`}).join('')}
+function tabWp(c){
+ const wf=(k,l,v,ph)=>`<label>${l} (${un()})<input type="number" step="any" min="0" data-wf="${k}" value="${v?fm(v):''}" placeholder="${ph||''}"></label>`;
+ const chip=(g,t,l)=>`<button type="button" data-wadd="${g}" data-t="${t}">+ ${l}</button>`;
+ const grpH=(g,title,chips,fk,sid,ex)=>`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">${title}</h3>
+  <div class="r2" style="margin-bottom:8px"><input data-wq="${g}" placeholder="სწრაფად: ${ex}" style="margin:0"><button class="btn" data-wparse="${g}">ჩაწერა</button></div>
+  <div class="chips">${chips}</div>
+  ${wp[g].length?`<div class="tw"><table><tr><th>ტიპი</th><th>სიგანე (${un()})</th><th>კარი / უჯრა</th><th></th></tr>${wrows(g)}</table></div>`:'<div class="hp">ჯერ არაფერი დაგიმატებია.</div>'}
+  <div class="hp" id="${sid}">${wpInfoTxt(wp[g])}</div>
+  <label>დარჩენილი სიგრძე<select data-wsel="${fk}"><option value="1"${wp[fk]?' selected':''}>ავტომატურად შეავსე კარადებით</option><option value="0"${wp[fk]?'':' selected'}>დატოვე ცარიელი</option></select></label></div>`;
+ const fr=grp(c.P.filter(p=>p.t=='d'||p.t=='f'));
+ return `<div id="wproot">
+ <div class="card"><h3 style="margin-top:0">კედელი</h3>
+ <div class="f" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${wf('L','სიგრძე',wp.L)}${wf('H','სიმაღლე',wp.H)}${wf('bh','ქვედა კარადის სიმაღლე',wp.bh,fm(TY.base.d.H))}${wf('bd','ქვედა კარადის სიღრმე',wp.bd,fm(TY.base.d.D))}${wf('hy','ზედა კარადები იატაკიდან',v3.hy)}${wf('uh','ზედა კარადის სიმაღლე',wp.uh,'ავტო')}${wf('ud','ზედა კარადის სიღრმე',wp.ud,fm(TY.wall.d.D))}</div>
+ <div class="hp">ჩაწერე კედლის ზომა და რა კარადები გინდა. სიგანეები გამოიყენებს ზემოთ არჩეულ ერთეულს (${un()}). დარჩენილს პროგრამა თვითონ შეავსებს, კარებს, უჯრის შუბლებს და დალენტვას ავტომატურად დათვლის.</div></div>
+ ${grpH('rows','ქვედა რიგი (მარცხნიდან მარჯვნივ)',chip('rows','sink','ნიჟარა')+chip('rows','drw','უჯრები')+chip('rows','gap','გაზქურა')+chip('rows','base','კარადა')+chip('rows','tall','სვეტი'),'fill','wp_ib','ნიჟარა 80, უჯრები 50, გაზქურა 80')}
+ ${grpH('urows','ზედა რიგი (თუ ცარიელია, ზედა კარადები არ შეიქმნება)',chip('urows','wall','ზედა კარადა')+chip('urows','open','ღია თარო')+chip('urows','gap','გამწოვი'),'ufill','wp_iu','ზედა 60, გამწოვი 60, ზედა 80')}
+ <div class="r2" style="margin:14px 0"><button class="btn p" data-wgen="1">კარადების შექმნა / განახლება</button><button class="btn" data-w3d="1">3D-ში ნახვა</button></div>
+ ${wpMsg.length?`<div class="ply">${wpMsg.map(esc).join('<br>')}</div>`:''}
+ <h3>ფასადების ჩამონათვალი (კარები და უჯრის შუბლები, ყველა კარადა)</h3>
+ ${fr.length?tbl([un(),un(),'ცალი','დეტალი','დალენტვა'],fr.map(g=>[fm(g.l),fm(g.w),g.q,esc(g.n.join(', ')),edge(g.e)||'—'])):'<div class="hp">ფასადები გამოჩნდება კარადების შექმნის შემდეგ.</div>'}
+ </div>`}
+function genWp(){
+ const L=wp.L;if(!L){wpMsg=['ჯერ ჩაწერე კედლის სიგრძე.'];return}
+ const msg=[];mods=mods.filter(m=>!m.wp);
+ if(!v3.lay)v3.lay={};const lay=v3.lay,gaps=[];let seq=0;
+ const bH=wp.bh||TY.base.d.H,bD=wp.bd||TY.base.d.D,hy=v3.hy;
+ const uH=wp.uh||Math.max(300,Math.min(TY.wall.d.H,(wp.H||99999)-hy)),uD=wp.ud||TY.wall.d.D;
+ if(wp.H&&hy+uH>wp.H)msg.push('ზედა კარადები სცდება კედლის სიმაღლეს '+fm(hy+uH-wp.H)+' '+un()+'-ით.');
+ const mk=(ty,w,k,H,D,y,x)=>{if(ty=='tall'){H=TY.tall.d.H;D=TY.tall.d.D}
+  const d=TY[ty].d,o={W:w,H,D,s:d.s,k:d.k},ak=autoK(ty,w);
+  if(ak!=null){if(k){o.k=k;o.ka=false}else o.k=ak}else o.k=ty=='open'?0:(k||(ty=='drw'?3:d.k));
+  const m={id:Date.now()+Math.random()+(seq++),ty,o,qty:1,name:'',wp:1};mods.push(m);lay[m.id+':0']={x:x+w/2,z:D/2,y,r:0};return m};
+ const run=(R,floor)=>{let x=0;R.forEach(r=>{
+   if(r.t=='gap'){if(floor)gaps.push({x,w:r.w,h:/მაც/.test(r.n||'')?1800:850,d:600,n:r.n||''});x+=r.w;return}
+   mk(r.t,r.w,r.k,floor?bH:uH,floor?bD:uD,floor?0:hy,x);x+=r.w});return x};
+ const fill=(sum,mode,ty,H,D,y,lb)=>{const rem=L-sum;
+  if(rem<0){msg.push(lb+': სცდება კედლის სიგრძეს '+fm(-rem)+' '+un()+'-ით.');return}
+  if(rem==0)return;
+  if(!mode){msg.push(lb+': დარჩა ცარიელი '+fm(rem)+' '+un()+'.');return}
+  let n=Math.ceil(rem/800);while(n>1&&rem/n<300)n--;
+  if(rem/n<300){msg.push(lb+': დარჩა '+fm(rem)+' '+un()+', კარადა ვერ ეტევა (ფილერი).');return}
+  const w=Math.floor(rem/n);let x=sum;for(let i=0;i<n;i++){const ww=i==n-1?rem-w*(n-1):w;mk(ty,ww,0,H,D,y,x);x+=ww}
+  msg.push(lb+': დარჩენილი '+fm(rem)+' '+un()+' შეივსო '+n+' კარადით ('+fm(w)+' '+un()+').')};
+ fill(run(wp.rows,true),wp.fill,'base',bH,bD,0,'ქვედა რიგი');
+ if(wp.urows.length)fill(run(wp.urows,false),wp.ufill,'wall',uH,uD,hy,'ზედა რიგი');
+ wp.gaps=gaps;msg.unshift('შეიქმნა '+mods.filter(m=>m.wp).length+' კარადა. დალენტვა და ფასადები დათვლილია.');
+ wpMsg=msg;R3.fitted=false;save()}
+function bindWp(){const root=$('wproot');if(!root)return;
+ root.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.wf){const v=Math.max(0,Math.round((+el.value||0)*u));if(d.wf=='hy')v3.hy=v;else wp[d.wf]=v;save();wpInfo();return}
+  if(d.wsel){wp[d.wsel]=+el.value;save();return}
+  if(d.wr){const r=wp[d.wr][+d.i];if(!r)return;
+   if(d.f=='t'){r.t=el.value;if(r.t=='gap'&&!r.n)r.n=d.wr=='rows'?'გაზქურა':'გამწოვი';save();render();return}
+   if(d.f=='w')r.w=Math.max(0,Math.round((+el.value||0)*u));else if(d.f=='k')r.k=Math.max(0,Math.round(+el.value||0));else r.n=el.value;
+   save();wpInfo()}});
+ const parse=g=>{const inp=root.querySelector('[data-wq="'+g+'"]'),R=parseWp(inp.value,g);if(R.length){wp[g]=R;save();render()}};
+ root.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.wq){e.preventDefault();parse(e.target.dataset.wq)}});
+ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.wparse)parse(d.wparse);
+  else if(d.wadd){wp[d.wadd].push({t:d.t,w:WDEF[d.t],k:0,n:d.t=='gap'?(d.wadd=='rows'?'გაზქურა':'გამწოვი'):''});save();render()}
+  else if(d.wdel){wp[d.wdel].splice(+d.i,1);save();render()}
+  else if(d.wmv){const R=wp[d.wmv],i=+d.i,j=i+ +d.d;if(j>=0&&j<R.length){[R[i],R[j]]=[R[j],R[i]];save();render()}}
+  else if(d.wgen){genWp();render()}
+  else if(d.w3d){tab='v3';render()}})}
 
-            let curY = oy + T*sc;
-            heights.forEach((h, i) => {
-                curY += h*sc;
-                if(i < nShelves) {
-                    ctxIn.fillStyle = '#2563eb'; ctxIn.fillRect(ox+T*sc, curY, Wi*sc, T*sc);
-                    curY += T*sc;
-                }
-            });
+/* ფორმა და შაბლონები */
+function fields(){
+ if(ty=='free'||ty=='tplu'){frForm();return}
+ const d=TY[ty].d,c=ty=='cust';
+ const L=(id,l,v)=>`<label>${l}<input id="f_${id}" type="number" step="any" min="0" value="${v}"></label>`;
+ let h=L('W',(c?'სიგრძე':'სიგანე')+` (${un()})`,fm(d.W))+L('H',(c?'სიგანე':'სიმაღლე')+` (${un()})`,fm(d.H));
+ if(!c)h+=L('D',`სიღრმე (${un()})`,fm(d.D));
+ if(['base','wall','open','tall'].includes(ty))h+=L('s','დამატებითი თარო',d.s);
+ if(TY[ty].kl)h+=autoK(ty,d.W)!=null?`<label>${TY[ty].kl} (ავტო)<input id="f_k" type="number" min="0" placeholder="ავტო" value=""></label>`:L('k',TY[ty].kl,d.k);
+ if(c)h+=`<label>დეტალის სახელი<input id="f_name" value=""></label><label>დალენტვა<select id="f_e"><option value="0">არა</option><option value="1">1 გრძელი მხარე</option><option value="2">2 გრძელი მხარე</option><option value="3">კრუგზე</option></select></label>`;
+ h+=L('q','რაოდენობა (ცალი)',1)+(c?'':`<label>სახელი (არასავალდებულო)<input id="f_name"></label>`);
+ $('fields').innerHTML=h;
+}
+const dfp=()=>({n:'',l:'',w:'',q:'1',e:'0,0',t:'p'});
+const dP=()=>[{k:'A',label:'',v:0},{k:'B',label:'',v:0},{k:'C',label:'',v:0}];
+let fr=[dfp()],cur=-1,frName='',frP=dP(),frS={W:1500,H:2000,D:600},frK='floor',uv={};
+const blank=()=>{fr=[dfp()];frName='';frP=dP();frS={W:1500,H:2000,D:600};frK='floor'};
+function loadT(i){const T=tpls[i];fr=JSON.parse(JSON.stringify(T.parts)).map(p=>({n:p.n||'',l:String(p.l),w:String(p.w),q:String(p.q),e:p.e||'0,0',t:p.t||(p.p?'b':'p')}));frName=T.name;frP=dP().map((p,j)=>({...p,...((T.params||[])[j]||{})}));frS={W:800,H:772,D:510,...(T.def||{})};frK=T.kind||'floor'}
+function openT(i){cur=i;ty='tplu';const T=tpls[i],d={W:800,H:772,D:510,...(T.def||{})};uv={W:d.W,H:d.H,D:d.D,q:1,name:''};(T.params||[]).forEach(p=>uv[p.k]=p.v)}
+function rd(){
+ if(ty=='tplu'){['W','H','D'].forEach(k=>{const e=$('f_'+k);if(e)uv[k]=Math.round((+e.value||0)*u)});['A','B','C'].forEach(k=>{const e=$('f_'+k);if(e)uv[k]=+e.value||0});const nm=$('f_name'),q=$('f_q');if(nm)uv.name=nm.value;if(q)uv.q=Math.max(1,+q.value||1);return}
+ const rs=document.querySelectorAll('#fields .fr');if(ty!='free'||!rs.length)return;
+ fr=[...rs].map(r=>({n:r.querySelector('.fn').value,l:r.querySelector('.fl').value.trim(),w:r.querySelector('.fw').value.trim(),q:r.querySelector('.fq').value.trim()||'1',e:r.querySelector('.fe').value,t:r.querySelector('.ft').value}));
+ const nm=$('f_name');if(nm)frName=nm.value;const kd=$('f_kind');if(kd)frK=kd.value;
+ frP=frP.map((p,i)=>({k:p.k,label:$('pl'+i)?$('pl'+i).value:p.label,v:$('pv'+i)?+$('pv'+i).value||0:p.v}));
+ ['W','H','D'].forEach(k=>{const e=$('s_'+k);if(e)frS[k]=Math.round((+e.value||0)*u)});
+}
+function prev(){const e=$('prv');if(!e)return;rd();
+ const r=gen('tpl',{W:frS.W,H:frS.H,D:frS.D,A:frP[0].v,B:frP[1].v,C:frP[2].v,parts:fr.filter(x=>x.l||x.w)});
+ e.innerHTML=(r.P.length||r.B.length)?`<table><tr><th>${un()}</th><th>${un()}</th><th>ცალი</th><th>დეტალი</th></tr>`+r.P.concat(r.B).map(p=>`<tr><td>${fm(p.l)}</td><td>${fm(p.w)}</td><td>${p.q}</td><td>${esc(p.n)}</td></tr>`).join('')+`</table>`:'';
+}
+function tpForm(){
+ const T=tpls[cur],ps=(T.params||[]).filter(p=>p.label);
+ const L=(id,l,v)=>`<label>${l}<input id="f_${id}" type="number" step="any" min="0" value="${v}"></label>`;
+ $('fields').innerHTML=`<label style="grid-column:1/-1">სახელი (არასავალდებულო)<input id="f_name" value="${esc(uv.name||'')}"></label>`+L('W',`სიგანე (${un()})`,fm(uv.W))+L('H',`სიმაღლე (${un()})`,fm(uv.H))+L('D',`სიღრმე (${un()})`,fm(uv.D))+ps.map(p=>L(p.k,esc(p.label),uv[p.k]??p.v)).join('')+L('q','რაოდენობა (ცალი)',uv.q||1)+`<button class="btn" id="edt" style="grid-column:1/-1">✎ შაბლონის რედაქტირება (ფორმულები)</button>`;
+ $('edt').onclick=()=>{rd();loadT(cur);ty='free';types();fields()};
+}
+const PS=[['გვერდი','H','D','2','1,0','p'],['თავი / ძირი','W-2*T','D','2','1,0','p'],['თარო','W-2*T','D-20','A','1,0','s'],['კარი','H-22','round(W/2)-2','2','2,1','d'],['უჯრის შუბლი','W-4','(H-22)/A','A','all','f'],['ზურგი','H-K','W-K','1','0,0','b']];
+const TT=[['p','დეტალი'],['d','კარი'],['f','უჯრის შუბლი'],['s','თარო (საყრდენებით)'],['b','დიქტი (ზურგი)']];
+function frForm(){
+ if(ty=='tplu'){tpForm();return}
+ const rows=fr.map((p,i)=>`<div class="fr"><input class="fn" placeholder="დეტალის სახელი" value="${esc(p.n)}"><div class="r3"><input class="fl" placeholder="სიგრძე (მაგ. H)" value="${esc(p.l)}"><input class="fw" placeholder="სიგანე (მაგ. D)" value="${esc(p.w)}"><input class="fq" placeholder="ცალი" value="${esc(p.q)}"></div><div class="r2"><select class="fe">${EO.map(k=>`<option value="${k}"${k==p.e?' selected':''}>${edge(toE(k))||'ლენტის გარეშე'}</option>`).join('')}</select><select class="ft">${TT.map(x=>`<option value="${x[0]}"${x[0]==p.t?' selected':''}>${x[1]}</option>`).join('')}</select><button class="x" data-r="${i}" aria-label="წაშლა">×</button></div></div>`).join('');
+ const ps=frP.map((p,i)=>`<div class="r3" style="grid-template-columns:28px 1fr 64px"><b style="align-self:center">${p.k}</b><input id="pl${i}" placeholder="პარამეტრი (მაგ. თაროების რაოდ.)" value="${esc(p.label)}"><input id="pv${i}" type="number" step="any" value="${p.v}"></div>`).join('');
+ const sd=['W','H','D'].map(k=>`<label>${k} (${un()})<input id="s_${k}" type="number" step="any" value="${fm(frS[k])}"></label>`).join('');
+ $('fields').innerHTML=`<label style="grid-column:1/-1">ავეჯის / შაბლონის სახელი<input id="f_name" value="${esc(frName)}"></label><div class="hp" style="grid-column:1/-1">ფორმულებში: <b>W</b> სიგანე, <b>H</b> სიმაღლე, <b>D</b> სიღრმე, <b>T</b> ფილის სისქე, <b>K</b> ზურგის შემცირება, <b>A B C</b> შენი პარამეტრები (მმ-ში). მაგ: <b>W-2*T</b>, <b>D-20</b>, <b>round(W/2)-2</b>. ტიპი განსაზღვრავს ფურნიტურას: კარს ანჯამა და სახელური, უჯრის შუბლს სახელური და სლაიდერი, თაროს საყრდენები.</div><div class="r3" style="grid-column:1/-1;grid-template-columns:1fr 1fr 1fr">${sd}</div><label style="grid-column:1/-1">მონტაჟი<select id="f_kind"><option value="floor"${frK=='floor'?' selected':''}>ფეხებზე / იატაკზე (ფეხები, ცოკოლი)</option><option value="wall"${frK=='wall'?' selected':''}>ჩამოკიდებული (საკიდები)</option><option value="none"${frK=='none'?' selected':''}>არცერთი</option></select></label><div style="grid-column:1/-1">${ps}</div><div class="chips" style="grid-column:1/-1">${PS.map((p,i)=>`<button data-ps="${i}">+ ${p[0]}</button>`).join('')}</div><div style="grid-column:1/-1">${rows}</div><button class="btn" id="addr" style="grid-column:1/-1">+ ცარიელი დეტალი</button><div id="prv" class="tw" style="grid-column:1/-1"></div><button class="btn p" id="stpl" style="grid-column:1/-1">★ შაბლონად შენახვა</button>`+(cur>=0?`<button class="btn" id="dtpl" style="grid-column:1/-1">შაბლონის წაშლა</button>`:'');
+ $('fields').oninput=prev;prev();
+ $('addr').onclick=()=>{rd();fr.push(dfp());frForm()};
+ $('fields').querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{rd();const p=PS[+b.dataset.ps];fr=fr.filter(x=>x.l||x.w||x.n);fr.push({n:p[0],l:p[1],w:p[2],q:p[3],e:p[4],t:p[5]});if(/A/.test(p[2]+p[3])&&!frP[0].label){frP[0].label=p[5]=='f'?'უჯრების რაოდენობა':'თაროების რაოდენობა';frP[0].v=p[5]=='f'?3:3}frForm()});
+ $('stpl').onclick=()=>{rd();const nm=frName.trim()||'ავეჯი',p=fr.filter(x=>x.l&&x.w);if(!p.length)return;const i=tpls.findIndex(x=>x.name==nm),o={name:nm,parts:p,params:frP,def:{...frS},kind:frK};if(i>=0)tpls[i]=o;else tpls.push(o);save();openT(i>=0?i:tpls.length-1);types();fields()};
+ if($('dtpl'))$('dtpl').onclick=()=>{tpls.splice(cur,1);cur=-1;blank();save();types();frForm()};
+ $('fields').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rd();fr.splice(+b.dataset.r,1);if(!fr.length)fr.push(dfp());frForm()});
+}
+function types(){
+ $('types').innerHTML=Object.keys(TY).map(k=>`<button class="${k==ty&&!(k=='free'&&cur>=0)?'on':''}" data-k="${k}">${TY[k].n}</button>`).join('')+tpls.map((p,i)=>`<button class="${(ty=='tplu'||ty=='free')&&cur==i?'on':''}" data-t="${i}">★ ${esc(p.name)}</button>`).join('');
+ $('types').querySelectorAll('button').forEach(b=>b.onclick=()=>{rd();
+  if(b.dataset.t!=null)openT(+b.dataset.t);
+  else{ty=b.dataset.k;cur=-1;if(ty=='free')blank()}
+  types();fields();if(ty=='cust'){const w=$('f_W');if(w){w.focus();w.select()}}});
+}
+$('add').onclick=()=>{
+ if(ty=='tplu'){rd();const T=tpls[cur],o={W:uv.W,H:uv.H,D:uv.D,parts:T.parts,params:T.params||[],kind:T.kind||'floor'};(T.params||[]).forEach(p=>o[p.k]=uv[p.k]??p.v);mods.push({id:Date.now(),ty:'tpl',o,qty:uv.q||1,name:(uv.name||'').trim()||T.name});save();render();return}
+ if(ty=='free'){rd();const p=fr.filter(x=>x.l&&x.w);if(!p.length)return;mods.push({id:Date.now(),ty:'tpl',o:{W:frS.W,H:frS.H,D:frS.D,A:frP[0].v,B:frP[1].v,C:frP[2].v,parts:p,params:frP,kind:frK},qty:1,name:frName.trim()||'ავეჯი'});save();render();return}
+ const g=id=>{const e=$('f_'+id);const v=e?+e.value||0:0;return ['W','H','D'].includes(id)?Math.round(v*u):v};
+ const o={W:g('W'),H:g('H'),D:g('D'),s:g('s'),k:g('k')};
+ const ak=autoK(ty,o.W);if(ak!=null){const ke=$('f_k');if(ke&&ke.value==='')o.k=ak;else o.ka=false}
+ if(ty=='cust'){o.name=$('f_name').value;o.e=g('e')}
+ if(!o.W||!o.H)return;
+ mods.push({id:Date.now(),ty,o,qty:Math.max(1,g('q')),name:ty=='cust'?o.name:$('f_name').value.trim()});
+ save();render();
+ if(ty=='cust')nextCust();
+};
+/* სხვა დეტალი: შემდეგი დეტალის ზომების შეყვანა */
+function nextCust(){
+ ['W','H','name'].forEach(k=>{const e=$('f_'+k);if(e)e.value=''});
+ const q=$('f_q');if(q)q.value=1;
+ const w=$('f_W');if(w){w.focus();w.select()}
+}
+$('fields').addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||ty!=='cust'||e.isComposing||e.target.tagName!=='INPUT')return;
+ e.preventDefault();
+ if(e.target.id==='f_W'){const h=$('f_H');if(h){h.focus();h.select()}return}
+ $('add').click();
+});
+$('t').onchange=e=>{t=+e.target.value||18;save();render()};
+$('u').onchange=e=>{rd();u=+e.target.value;save();fields();render()};
+$('pn').oninput=e=>{pn=e.target.value;save()};
+$('clr').onclick=()=>{if(mods.length&&confirm('წავშალო ყველა კარადა?')){mods=[];save();render()}};
+$('pr').onclick=()=>window.print();
 
-            let tW = (fType === 'inset') ? Wi : W_ext;
-            let tH = (fType === 'inset') ? Hi : H_ext;
-            let dW = (tW - gl - gr - (dCount-1)*0.2) / dCount;
-            let dH = (tH - gt - gb);
-            let sX = (fType === 'inset') ? (ox+T*sc+gl*sc) : (ox+gl*sc);
-            let sY = (fType === 'inset') ? (oy+T*sc+gt*sc) : (oy+gt*sc);
+/* პარამეტრები */
+function openDs(){$('dsf').innerHTML=SPEC.map(([k,l,tp])=>tp=='c'?`<label class="ck" style="grid-column:1/-1"><input type="checkbox" data-c="${k}"${cfg[k]?' checked':''}> ${l}</label>`:`<label>${l}<input type="number" step="any" data-c="${k}" value="${cfg[k]}"></label>`).join('');$('ds').showModal()}
+$('sb').onclick=openDs;
+$('dsf').onchange=e=>{const el=e.target,k=el.dataset.c;if(!k)return;cfg[k]=el.type=='checkbox'?(el.checked?1:0):(+el.value||0);save();render()};
+$('ds_x').onclick=()=>$('ds').close();
+$('ds_r').onclick=()=>{cfg={...DC};save();render();openDs()};
 
-            for(let i=0; i<dCount; i++) {
-                ctxOut.fillStyle = 'rgba(37, 99, 235, 0.4)';
-                ctxOut.fillRect(sX + i*(dW+0.2)*sc, sY, dW*sc, dH*sc);
-                ctxOut.strokeStyle = '#2563eb'; ctxOut.strokeRect(sX + i*(dW+0.2)*sc, sY, dW*sc, dH*sc);
-            }
-            list.push({n: "კარი", s: `${dH.toFixed(1)} x ${dW.toFixed(1)}`, q: dCount}, {n: "თარო", s: `${Wi.toFixed(1)} x ${D_ext}`, q: nShelves});
+/* GitHub */
+$('gb').onclick=()=>{$('g_repo').value=gh?.repo||'';$('g_br').value=gh?.branch||'main';$('g_path').value=gh?.path||'data.json';$('g_tok').value=gh?.token||'';$('dg').showModal()};
+$('g_x').onclick=()=>$('dg').close();
+$('g_ok').onclick=()=>{const repo=$('g_repo').value.trim(),token=$('g_tok').value.trim();if(!repo.includes('/')||!token)return;
+ gh={repo,token,branch:$('g_br').value.trim()||'main',path:$('g_path').value.trim()||'data.json'};
+ try{localStorage.setItem('angeshla_gh',JSON.stringify(gh))}catch(e){}
+ $('dg').close();ghReady=false;pull()};
+$('g_off').onclick=()=>{gh=null;ghReady=false;try{localStorage.removeItem('angeshla_gh')}catch(e){}$('dg').close();setSt('')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gh&&gh.token&&ghReady&&!dirty)pull(true)});
 
-        } else {
-            // --- უჯრები ---
-            const Rt = parseFloat(document.getElementById('rail_total').value);
-            const Nh = parseInt(document.getElementById('nh').value);
-            const gm = parseFloat(document.getElementById('gap_mid').value);
-            const useS = document.getElementById('use_s').checked;
-            const fType = document.getElementById('f_type_draw').value;
-            const Sh = useS ? 3 : 0;
-
-            let tW = (fType === 'inset') ? Wi : W_ext;
-            let tH = (fType === 'inset') ? Hi : H_ext;
-            let fw = tW - gl - gr;
-            let fh = (tH - gt - gb - (Nh-1)*gm - (useS ? (Nh-1)*Sh : 0)) / Nh;
-            
-            let rail = Math.floor((D_ext-2)/5)*5;
-            let boxFB = (Wi - Rt - 2*T).toFixed(1);
-            let boxH = (fh * 0.65).toFixed(1);
-
-            let curY = oy + (fType=='inset' ? T+gt : gt)*sc;
-            for(let i=0; i<Nh; i++) {
-                ctxOut.fillStyle = 'rgba(245, 158, 11, 0.5)';
-                ctxOut.fillRect(ox+(fType=='inset'?T+gl:gl)*sc, curY, fw*sc, fh*sc);
-                curY += (fh + gm)*sc;
-                if(useS && i < Nh-1) {
-                    ctxIn.fillStyle = '#94a3b8';
-                    ctxIn.fillRect(ox+T*sc, curY - (gm)*sc, Wi*sc, Sh*sc);
-                    curY += Sh*sc;
-                }
-            }
-
-            list.push({n: "ფასადი", s: `${fh.toFixed(1)} x ${fw.toFixed(1)}`, q: Nh});
-            list.push({n: "ყუთის გვერდი", s: `${boxH} x ${rail}`, q: Nh*2});
-            list.push({n: "ყუთის წინა/უკანა", s: `${boxH} x ${boxFB}`, q: Nh*2});
-            if(useS) list.push({n: "ჩაკერებული ზოლი", s: `3.0 x ${Wi.toFixed(1)}`, q: Nh-1});
-        }
-
-        let html = "";
-        list.forEach(i => html += `<div class="detail-row"><div>${i.n}</div><div class="detail-size">${i.s}</div><div class="detail-qty">x${i.q}</div></div>`);
-        document.getElementById('details_list').innerHTML = html;
-        document.getElementById('results_area').style.display = 'block';
-    }
-    window.onload = calculate;
+/* Excel */
+$('xl').onclick=async()=>{
+ if(!mods.length)return;const c=calc(),U=un(),W=XLSX.utils;
+ const A=[[pn||'ავეჯის განშლა'],[U,U,'ცალი','დეტალი','დალენტვა','','',U,U,'ცალი','დიქტი (ზურგი)']];
+ c.C.forEach(({m,r})=>{A.push([title(m)]);for(let i=0;i<Math.max(r.P.length,r.B.length);i++){const p=r.P[i],b=r.B[i],row=p?[fm(p.l),fm(p.w),p.q,p.n,edge(p.e),'','']:['','','','','','',''];if(b)row.push(fm(b.l),fm(b.w),b.q,b.n);A.push(row)}A.push([])});
+ const wb=W.book_new(),sh=(a,n,w)=>{const s=W.aoa_to_sheet(a);s['!cols']=w.map(x=>({wch:x}));W.book_append_sheet(wb,s,n)};
+ sh(A,'განშლა',[8,8,8,28,22,6,3,8,8,8,26]);
+ sh([[pn||'კრებსითი განშლა'],[U,U,'ცალი','დეტალი','დალენტვა'],...grp(c.P).map(g=>[fm(g.l),fm(g.w),g.q,g.n.join(', '),edge(g.e)])],'კრებსითი',[8,8,8,40,22]);
+ const hwA=[[pn||'ფურნიტურა და მასალა'],['დასახელება','რაოდენობა','ერთეული','დეტალები'],...hwRows(c).map(r=>[...r,'']),[],...matRows(c),[],['დიქტი (ზურგი)'],[U,U,'ცალი','დასახელება'],...grp(c.B).map(g=>[fm(g.l),fm(g.w),g.q,g.n.join(', ')]),[],['კარადების მიხედვით'],['კარადა','ანჯამა','სახელური','ფეხი','სლაიდერი','საკიდი'],...c.C.map(x=>[title(x.m),x.h.hg,x.h.hd,x.h.lg,slStr(x.h.sl),x.h.hn])];
+ sh(hwA,'ფურნიტურა',[34,12,12,34,20,10]);
+ const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),fn=((pn||'angeshla').replace(/[\\/:*?"<>|]/g,'_'))+'.xlsx';
+ try{
+  const dl=window.claude&&await claude.use('downloads');
+  if(dl)await dl.save({filename:fn,data:buf});
+  else XLSX.writeFile(wb,fn);
+ }catch(e){}
+};
+$('t').value=t;$('u').value=u;$('pn').value=pn;
+types();fields();render();if(gh&&gh.repo&&gh.token)pull();
 </script>
 </body>
 </html>
